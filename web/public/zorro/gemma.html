@@ -1,36 +1,42 @@
 <!doctype html>
-<!-- Timestamp: 2026-12-17 | Version: 0.6.0 | Author & Credits: https://www.alawise.es/1-s -->
+<!-- Timestamp: 2026-12-17 | Version: 0.7.0 | Author & Credits: https://www.alawise.es/1-s -->
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#112f29">
-  <link rel="icon" href="assets/fox-malapinta.webp"><title>La hora del cuervo · La saga del Laberinto</title>
-  <meta name="description" content="Tres partes y una sola fotografía. Investiga con Gemma la desaparición de Miniyo.v2 y defiende el caso ante Fox Malapinta.">
+  <link rel="icon" href="assets/fox-malapinta.webp"><title>La caza del zorro · La saga del Laberinto</title>
+  <meta name="description" content="Cada partida escribe una aventura distinta con Gemma, Puck y Miniyo.v2. Alterna entre libro y tablero sin perder el rastro.">
   <link rel="stylesheet" href="gemma.css">
+  <link rel="stylesheet" href="partida.css">
   <link rel="preload" href="assets/estampas.webp" as="image">
-  <script type="module" src="gemma.mjs"></script>
+  <script type="module" src="partida.mjs"></script>
 </head>
 <body>
 <header>
   <a href="index.html"><svg viewBox="0 0 40 30" width="36" height="28" aria-hidden="true"><path d="M2 13 20 2l18 11-10 13H12Z M2 13l25 12-7-23-7 23 25-12 M2 13h14m8 0h14"/></svg> La saga del Laberinto</a>
   <nav aria-label="Lectura">
+    <a id="modo" href="caza.html">Ver tablero</a>
     <button id="oir" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Zm13-1q4 4 0 8m3-11q7 7 0 14"/></svg><span>Escuchar</span></button>
     <button id="cuento"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Mi libro</button>
     <button id="adulto">Archivo</button>
+    <button id="estreno">Nueva aventura</button>
   </nav>
 </header>
 <main>
-  <h1>La hora <em>del cuervo</em></h1>
+  <h1 id="titulo">La caza del zorro</h1>
   <article id="abierto">
-    <figure><div id="dibujo" role="img"></div><figcaption id="pie"></figcaption><div id="nota"></div></figure>
+    <figure id="mesa" aria-label="El jardín" hidden></figure>
+    <figure id="lamina"><div id="dibujo" role="img"></div><figcaption id="pie"></figcaption><div id="nota"></div></figure>
     <section id="hoja" aria-labelledby="capitulo">
       <div id="avance"></div>
       <h2 id="capitulo" tabindex="-1"></h2>
       <div id="texto" aria-live="polite"></div>
+      <button id="pista" hidden>Mostrar todas las preguntas</button>
       <div id="acciones"></div>
     </section>
   </article>
+  <div id="barra"><button id="volver" hidden>Deshacer la última decisión</button></div>
   <noscript>Activa JavaScript para elegir cómo continúa el libro.</noscript>
   <footer><a href="https://malapinta.es/" target="_blank" rel="noopener noreferrer">Fox Malapinta</a> · IT Breach Intelligence Guild</footer><p id="estado" role="status"></p>
 </main>
@@ -46,12 +52,12 @@
 </dialog>
 <dialog id="familia" aria-labelledby="famTit">
   <div class="fila"><h2 id="famTit">Archivo</h2><button data-fin>Cerrar</button></div>
-  <p>Cada una de las cuatro voces interroga a Gemma desde un ángulo distinto. Elige qué pregunta investigar. Al cerrar el octavo folio, defiende tus conclusiones ante Fox Malapinta para obtener una plaza honorífica. Puedes consultar «Mi libro» durante la prueba.</p>
-  <p>La clave de este libro es <strong id="codigo"></strong>. Recupera las decisiones, sin los textos añadidos. Antes de cambiar de partida se puede guardar el libro en «Mi libro».</p>
-  <form id="cargar"><label for="clave">Recuperar una partida de la web o de iPXE</label>
-    <div class="fila"><input id="clave" placeholder="G1234" maxlength="9" required pattern="[Gg][1-4]{1,8}" title="G y de uno a ocho números del 1 al 4" autocomplete="off"><button>Abrir</button></div>
+  <p>En el libro y en el tablero se juega la misma aventura. Cada pregunta mueve a Gemma una diagonal hacia la fila 8. Tras siete pasos, la última decisión cierra el relato. Al cerrar el octavo folio, defiende tus conclusiones ante Fox Malapinta para obtener una plaza honorífica. Puedes consultar «Mi libro» durante la prueba.</p>
+  <p><strong id="codigo"></strong></p><p>Esta clave recupera el misterio, los pasos y las decisiones. Guarda el libro para conservar las aportaciones del taller y el sello del gremio.</p>
+  <form id="cargar"><label for="clave">Recuperar una aventura por su clave</label>
+    <div class="fila"><input id="clave" placeholder="F7-8C417A52-132" maxlength="20" required pattern="[Ff]7-[0-9a-fA-F]{8}(-[1-4]{1,8})?" title="F7, ocho caracteres hexadecimales y, si hay decisiones, de 1 a 8 cifras entre 1 y 4" autocomplete="off"><button>Abrir</button></div>
   </form>
-  <p><button id="nuevo">Abrir otro expediente</button></p>
+  <p><button id="nuevo">Nueva aventura</button></p><details id="anterior"><summary>Ediciones anteriores e iPXE</summary><a href="cuervo.html">La hora del cuervo · Claves G</a><a href="domingo.html">El domingo robado · Claves numéricas</a><a href="guardia.html">Tablero clásico</a><a href="gemma.ipxe" download>La hora del cuervo en iPXE</a><a href="zorro.ipxe" download>La caza clásica en iPXE</a><a href="jugar.html">Pasarela de Ei</a></details>
   <details id="miradas" hidden><summary>Las cuatro miradas de esta partida</summary><div id="detalle"></div></details>
   <details id="taller" hidden>
     <summary>Taller de escritura con IA para adultos</summary>
@@ -67,10 +73,10 @@
     </form>
     <p id="respuesta" role="status"></p><button id="incluir" hidden>Añadir al libro</button>
   </details>
-  <div class="fila"><a href="gemma.ipxe" download>Descargar iPXE</a><a href="libro.html">La caza del zorro</a></div>
+
 </dialog>
-<dialog id="cambio" aria-labelledby="preg"><h2 id="preg">¿Cambiar de libro?</h2><p>El libro actual se cerrará. Los textos del taller solo se conservan en el libro descargado.</p>
-  <div class="fila"><button data-fin autofocus>Cancelar</button><button id="cambiar" class="verde">Cambiar de libro</button></div>
+<dialog id="cambio" aria-labelledby="preg"><h2 id="preg">¿Abrir otra aventura?</h2><p>Se sustituirá la partida activa. Conserva su clave para retomarla o descarga «Mi libro» si quieres guardar también el sello y las aportaciones del taller.</p>
+  <div class="fila"><button data-fin autofocus>Cancelar</button><button id="cambiar" class="verde">Abrir aventura</button></div>
 </dialog>
 </body>
 </html>
