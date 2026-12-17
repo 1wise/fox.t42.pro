@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Timestamp: 2026-12-17 | Version: 0.4.2 | Author & Credits: https://www.alawise.es/1-s -->
+<!-- Timestamp: 2026-12-17 | Version: 0.5.0 | Author & Credits: https://www.alawise.es/1-s -->
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -49,11 +49,46 @@
       <span id="aviso" role="status">Cada elección escribe una hoja. Se guarda en esta pestaña.</span>
       <button id="reiniciar">Empezar otro libro</button>
     </div>
+    <section class="companeros" aria-labelledby="companeros-titulo">
+      <p class="label">El taller de escritura</p><h2 id="companeros-titulo">Puck y Miniyo.v2</h2>
+      <p>Miniyo.v2 escribe contigo. Puck acompaña la partida y puede pedirte una segunda mirada antes de seguir. Tras cada elección puedes invitarles a escribir una propuesta y decidir si la añades al libro.</p>
+      <div class="companeros-grid">
+        <label>Compañero<select id="comp-voz"><option>Puck</option><option>Miniyo.v2</option></select></label>
+        <label>Modelo<select id="comp-modelo">
+          <option value="gpt-oss-20b">Local · GPT-OSS 20B</option><option value="qwen3-4b">Local · Qwen3 4B</option>
+          <option value="gemma-3-12b-it">Local · Gemma 3 12B</option><option value="deepseek-r1-distill-qwen-7b">Local · DeepSeek 7B</option>
+          <option value="ministral-3-8b">Local · Ministral 8B</option><option value="llama-3.1-8b-instruct">Local · Llama 3.1 8B</option>
+          <option value="gpt">API propia · OpenAI</option><option value="gemini">API propia · Gemini</option>
+          <option value="grok">API propia · Grok</option><option value="claude">API propia · Claude</option>
+          <option value="mistral">API propia · Mistral</option><option value="deepseek">API propia · DeepSeek</option>
+          <option value="qwen">API propia · Qwen</option>
+        </select></label>
+      </div>
+      <div id="comp-api" hidden>
+        <label>Nombre exacto del modelo<input id="comp-exacto" type="text" maxlength="200" autocomplete="off"></label>
+        <label>Clave de API<input id="comp-clave" type="password" maxlength="4096" autocomplete="off"></label>
+        <p>La clave permanece en este campo y se envía por HTTPS a Excalibur para cada consulta. El proveedor recibirá la escena, la pregunta y el texto elegido. Su uso puede tener coste.</p>
+      </div>
+      <p>Los modelos locales requieren que Ask Jeeves esté activo. <a href="https://t42.pro/#mesas" target="_blank" rel="noopener noreferrer">Guía de modelos en T42 ↗</a></p>
+      <button class="button primary" id="comp-consultar" disabled>Pedir una propuesta</button>
+      <p id="comp-estado" role="status" aria-live="polite"></p>
+      <div id="comp-borrador" hidden><label for="comp-texto">Propuesta editable</label><textarea id="comp-texto" rows="5" maxlength="8000"></textarea>
+        <button class="button primary" id="comp-aceptar">Añadir a esta hoja</button>
+        <button class="button quiet" id="comp-descartar">Descartar</button></div>
+      <div id="comp-aportes"></div>
+    </section>
     <aside class="apostilla" aria-label="Lectura opcional" hidden>
       <div><span class="label">Al margen · <span id="origen"></span></span><p id="pregunta"></p></div>
       <a id="salida" target="_blank" rel="noopener noreferrer"></a>
     </aside>
   </main>
+  <dialog id="comodin" aria-labelledby="comodin-titulo">
+    <p class="label">El comodín</p><h2 id="comodin-titulo">Puck pide un momento</h2>
+    <p id="comodin-texto"></p>
+    <p>Tu elección sigue siendo válida. Puedes reconsiderarla o continuar por ese camino.</p>
+    <div class="utiles"><button class="button quiet" id="comodin-volver">Revisar las preguntas</button>
+      <button class="button primary" id="comodin-seguir">Mantener mi elección</button></div>
+  </dialog>
   <dialog id="archivo" aria-labelledby="tit-archivo">
     <form method="dialog"><button class="cerrar" aria-label="Cerrar">×</button></form>
     <p class="label">El libro del jardín</p><h2 id="tit-archivo">Mi libro</h2>

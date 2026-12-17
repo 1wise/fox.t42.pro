@@ -1,23 +1,32 @@
-// Timestamp: 2026-12-17 | Version: 0.4.2 | Author & Credits: https://www.alawise.es/1-s
+// Timestamp: 2026-12-17 | Version: 0.5.0 | Author & Credits: https://www.alawise.es/1-s
 import {nota} from './rutas.mjs';
+import {preparar, consultar, proveedores} from './companeros.mjs';
 import {libro, leer} from './pluma.mjs';
 const $ = id => document.getElementById(id);
 const key = 't42:domingo:1';
 const imgs = [1,5,0,1,4,5,0,1,2,5,5,3,4,0,3,2,4,0,0,5,4,2,0,1,4,2,5,4,3,0,2,1];
 const tintas = ['#a7dca4','#f0d780','#a7d3f6','#ffa698'];
 function nuevo(clave='') {
-  return {clave, alias:'', id: crypto.randomUUID()};
+  return {clave, alias:'', id: crypto.randomUUID(), aportes:[]};
 }
 function cargar() {
   try {
     const libro = JSON.parse(sessionStorage.getItem(key));
     if (libro && typeof libro.clave==='string' && !/[^1234]/.test(libro.clave) &&
-        typeof libro.alias==='string' && /^[a-f0-9-]{36}$/.test(libro.id)) return libro;
+        typeof libro.alias==='string' && /^[a-f0-9-]{36}$/.test(libro.id)) {
+      libro.aportes = Array.isArray(libro.aportes) ? libro.aportes.filter(a =>
+        Number.isInteger(a.hoja) && a.hoja>0 && a.hoja<=libro.clave.length &&
+        ['Puck','Miniyo.v2'].includes(a.autor) && typeof a.texto==='string' && a.texto.length<=8000) : [];
+      return libro;
+    }
   } catch {}
   return nuevo();
 }
 let copia = cargar();
 let estado;
+let consultaActiva = null;
+let propuesta = null;
+let eleccionPendiente = null;
 function guardar() {
   try {sessionStorage.setItem(key,JSON.stringify(copia));}
   catch { $('aviso').textContent = 'Guarda la clave antes de salir. Esta pestaña no conserva el libro.'; }
@@ -34,6 +43,21 @@ function escribir(k) {
   mostrar();
   if (matchMedia('(max-width:790px)').matches) document.querySelector('.abierto').scrollIntoView({block:'start',behavior:'instant'});
 }
+// A repeated perspective invites reflection, never marks a voice as wrong.
+function proponer(k) {
+  const elegida=estado.siguiente.orden[k-1];
+  const recientes=estado.hojas.slice(-2);
+  if(recientes.length===2 && recientes.every(h=>h.i===elegida)) {
+    eleccionPendiente=k;
+    $('comodin-texto').textContent='«Ya hemos seguido dos veces la voz '+libro.voces[elegida][1]+'. ¿Qué vería otra persona desde aquí?»';
+    $('comodin').showModal();
+    return;
+  }
+  escribir(k);
+}
+$('comodin-volver').onclick=()=>{eleccionPendiente=null;$('comodin').close();};
+$('comodin-seguir').onclick=()=>{const k=eleccionPendiente;eleccionPendiente=null;$('comodin').close();if(k) escribir(k);};
+$('comodin').addEventListener('cancel',()=>{eleccionPendiente=null;});
 function mostrar() {
   estado = leer(copia.clave);
   const {hojas, siguiente:pag, n} = estado;
@@ -43,6 +67,11 @@ function mostrar() {
   $('texto').textContent = pag.escena.join(' ');
   $('total').textContent = num;
   $('premio').disabled = $('dictamen').disabled = !num;
+  $('comp-consultar').disabled = !num || !!consultaActiva;
+  if (propuesta && propuesta.hoja !== num) descartarPropuesta();
+  const aportes = $('comp-aportes');
+  aportes.replaceChildren();
+  copia.aportes.filter(a=>a.hoja===num).forEach(a=>aportes.append(el('p',a.autor+' · '+a.texto,'aporte')));
   $('testigo').textContent = ult ? 'Hoja ' + num + '   ·   ' + libro.voces[ult.i][0] : 'Puck   ·   En el olmo';
   $('ultima').textContent = ult ? ult.pag.frases[ult.i] : '«Déjale el queso. Averigua qué vio desde el olmo».';
   $('eco').textContent = ult ? (ult.eco || ult.pag.preguntas[ult.i]) : 'Maître Corbeau, sur un arbre perché…';
@@ -65,8 +94,8 @@ function mostrar() {
     btn.setAttribute('aria-keyshortcuts',String(k+1));
     btn.onclick=()=>{
       const teclado = btn.matches(':focus-visible');
-      escribir(k+1);
-      if (teclado) $('opciones').firstChild.focus({preventScroll:true});
+      proponer(k+1);
+      if (teclado && !$('comodin').open) $('opciones').firstChild.focus({preventScroll:true});
     };
     $('opciones').append(btn);
   });
@@ -78,6 +107,7 @@ function hoja(h,k) {
     el('blockquote',libro.voces[h.i][0]+' · '+h.pag.preguntas[h.i]),
     el('p',h.pag.frases[h.i]));
   if(h.eco) art.append(el('p',h.eco));
+  copia.aportes.filter(a=>a.hoja===k+1).forEach(a=>art.append(el('p',a.autor+' · '+a.texto)));
   return art;
 }
 function margen(papel=false) {
@@ -116,7 +146,7 @@ function encuadernar() {
   const btn=el('button','Descargar el libro ilustrado','button primary');
   btn.onclick=()=>descargar(btn);
   div.append(el('p','Ejemplar '+copia.id.slice(0,8).toUpperCase()+' · '+num+(num===1?' hoja':' hojas')),ex,btn,
-    el('p','El libro se puede leer e imprimir sin conexión. Incluye las cuatro voces y la clave para continuar.'),
+    el('p','El libro descargado incluye las cuatro voces y las aportaciones aceptadas. La clave recupera las elecciones, pero no las aportaciones de IA. Descarga el libro para conservarlas.'),
     el('code',agrupar()));
   const lista=el('details','');
   lista.append(el('summary','Releer las hojas'));
@@ -154,8 +184,8 @@ async function descargar(btn) {
     el('blockquote','Puck · Déjale el queso. Averigua qué vio desde el olmo.'));
   estado.hojas.forEach((h,k)=>raiz.append(hoja(h,k)));
   raiz.append(el('h2','Los cuatro márgenes'),margen(true),el('h2','Para otro domingo'),
-    el('p','Copia esta clave en «Recuperar de iPXE» para reabrir el relato y seguir escribiendo.'),el('code',agrupar()),
-    el('small','La caza del zorro · Edición 0.4.2 · https://www.alawise.es/1-s'));
+    el('p','La clave recupera las elecciones en «Recuperar de iPXE». Las aportaciones de Puck y Miniyo.v2 se conservan en este libro descargado.'),el('code',agrupar()),
+    el('small','La caza del zorro · Edición 0.5.0 · https://www.alawise.es/1-s'));
   try {
     const r = await fetch('./assets/zorro.webp');
     if (!r.ok) throw Error('image unavailable');
@@ -176,6 +206,58 @@ async function descargar(btn) {
   btn.disabled=false;
   btn.textContent='Descargar de nuevo';
 }
+function descartarPropuesta() {
+  propuesta=null;
+  $('comp-texto').value='';
+  $('comp-borrador').hidden=true;
+}
+function mostrarModelo() {
+  const api=proveedores.includes($('comp-modelo').value);
+  $('comp-api').hidden=!api;
+  $('comp-clave').value='';
+}
+$('comp-modelo').onchange=mostrarModelo;
+$('comp-voz').onchange=()=>{
+  $('comp-modelo').value=$('comp-voz').value==='Puck' ? 'gpt-oss-20b' : 'qwen3-4b';
+  mostrarModelo();
+};
+window.addEventListener('pagehide',()=>{$('comp-clave').value='';});
+$('comp-descartar').onclick=descartarPropuesta;
+$('comp-aceptar').onclick=()=>{
+  if(!propuesta || propuesta.hoja!==estado.hojas.length) return;
+  const texto=$('comp-texto').value.trim();
+  if(!texto) { $('comp-estado').textContent='La propuesta está vacía.'; return; }
+  copia.aportes.push({hoja:propuesta.hoja,autor:propuesta.autor,texto:texto.slice(0,8000)});
+  descartarPropuesta();
+  $('comp-estado').textContent='Aportación añadida a esta hoja. Descarga el libro para conservarla.';
+  mostrar();
+};
+$('comp-consultar').onclick=async()=>{
+  if (consultaActiva || !estado.hojas.length) return;
+  const h=estado.hojas.at(-1), hojaActual=estado.hojas.length, autor=$('comp-voz').value;
+  const seleccion=copia.clave, ejemplar=copia.id;
+  let solicitud;
+  try {
+    solicitud=preparar({companero:autor, modelo:$('comp-modelo').value,
+      exacto:$('comp-exacto').value, clave:$('comp-clave').value,
+      escena:h.pag.escena.join(' '),pregunta:h.pag.preguntas[h.i],frase:h.pag.frases[h.i],
+      previo:copia.aportes.filter(a=>a.hoja===hojaActual).map(a=>a.autor+': '+a.texto).join('\n')});
+  } catch(e) { $('comp-estado').textContent=e.message; return; }
+  if(solicitud.api && !confirm('Se enviarán la escena, la pregunta y las aportaciones de esta hoja al proveedor mediante Excalibur. La consulta puede tener coste. ¿Continuar?')) return;
+  descartarPropuesta();
+  consultaActiva=new AbortController();
+  $('comp-consultar').disabled=true;
+  $('comp-estado').textContent='Esperando a '+autor+'…';
+  try {
+    const texto=await consultar(solicitud,consultaActiva.signal);
+    if(copia.id!==ejemplar || copia.clave!==seleccion) { $('comp-estado').textContent='La hoja cambió durante la consulta. Solicita otra propuesta.'; return; }
+    propuesta={hoja:hojaActual,autor};
+    $('comp-texto').value=texto;
+    $('comp-borrador').hidden=false;
+    $('comp-estado').textContent=autor+' ha escrito una propuesta. Revísala antes de añadirla.';
+  } catch(e) { $('comp-estado').textContent=e.message || 'No se pudo consultar el modelo.'; }
+  finally { consultaActiva=null; $('comp-consultar').disabled=!estado.hojas.length; }
+};
 $('dictamen').onclick=()=>abrir('Las cuatro voces',margen());
 $('premio').onclick=encuadernar;
 $('importar').onclick=()=>{
@@ -199,8 +281,8 @@ $('recuperar').onsubmit=e=>{
 $('reiniciar').onclick=()=>{$('borrar').returnValue='';$('borrar').showModal();};
 $('borrar').onclose=()=>{if($('borrar').returnValue==='nuevo'){copia=nuevo();mostrar();}};
 document.addEventListener('keydown',ev=>{
-  if(ev.repeat || ev.altKey || ev.ctrlKey || ev.metaKey || document.querySelector('dialog[open]'))return;
-  if(/^[1-4]$/.test(ev.key)) escribir(ev.key);
+  if(ev.repeat || ev.altKey || ev.ctrlKey || ev.metaKey || document.querySelector('dialog[open]') || ev.target.closest('input, textarea, select, [contenteditable=true]'))return;
+  if(/^[1-4]$/.test(ev.key)) proponer(Number(ev.key));
   if(ev.key==='6') $('dictamen').click();
   if(ev.key==='7') $('premio').click();
 });

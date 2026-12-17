@@ -1,4 +1,4 @@
-/* Timestamp: 2026-12-17 | Version: 0.4.2 | Author & Credits: https://www.alawise.es/1-s */
+/* Timestamp: 2026-12-17 | Version: 0.5.0 | Author & Credits: https://www.alawise.es/1-s */
 .novela {min-height:100svh;background:linear-gradient(110deg,#0d1713f5,#182119ce 60%,#0c1714f5),url(assets/zorro.webp) center/cover fixed;}
 .novela .mast {background:#0c1714da;}
 .novela button {cursor:pointer;}
@@ -77,3 +77,13 @@
 .apostilla div {flex:1 1 24rem;}
 .apostilla p {font:italic 1.17rem/1.45 var(--serif);margin:.18rem 0 0;}
 .apostilla a {font-size:.9rem;}
+
+.companeros {margin:1.3rem 0 2rem;padding:clamp(1.2rem,3vw,2rem);background:#162119eF;border:1px solid var(--line);}
+.companeros h2 {font-size:clamp(2rem,3vw,2.5rem);margin:.3rem 0 .7rem;}
+.companeros p {color:var(--muted);}
+.companeros-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;}
+.companeros label {display:block;color:#ead5a8;font-size:.9rem;margin:.7rem 0;}
+.companeros select,.companeros input,.companeros textarea {display:block;width:100%;margin-top:.35rem;padding:.65rem;background:#0d1713;color:var(--ink);border:1px solid #8e835f;font:1rem/1.4 var(--sans);}
+.companeros textarea {resize:vertical;}
+.companeros button {margin:.4rem .6rem .4rem 0;}
+.companeros .aporte {border-top:1px solid var(--line);margin:1rem 0 0;padding:.8rem 0 0;white-space:pre-wrap;}

@@ -1,6 +1,10 @@
-# Despliegue de Fox 0.4.2
+# Despliegue de Fox 0.5.0
 
 Desde la raíz del repositorio, ejecutar `cd web/deploy/excalibur/fox` y `origen=../../../public/zorro` antes de comenzar los pasos.
+
+## Modelos y acceso
+
+La configuración HTTPS de 0.5.0 reutiliza el laboratorio Ask Jeeves mediante `127.0.0.1:17942` y el archivo `/etc/nginx/jeeves.htpasswd`. La consulta queda protegida con el usuario y contraseña existentes del laboratorio. Verificar la configuración real y la disponibilidad de ese servicio antes de sustituir Nginx. El acceso al libro sigue abierto. Las consultas a modelos requieren autenticarse. Los proveedores externos requieren además la clave del propio usuario y su confirmación.
 
 ## Excalibur · Fedora con Nginx
 
@@ -20,8 +24,10 @@ Si ya hay un bloque con ese nombre, integrar los cambios en su fichero tras hace
 ```bash
 test -f "$origen/libro.html" && test -f "$origen/rutas.mjs"
 sudo install -d -m 0755 /var/www/fox.t42.pro/.well-known/acme-challenge
-sudo mkdir -m 0755 /var/www/fox.t42.pro/0.4.2 &&
-  sudo cp -R --no-preserve=ownership,mode "$origen/." /var/www/fox.t42.pro/0.4.2/
+sudo mkdir -m 0755 /var/www/fox.t42.pro/0.5.0 &&
+  sudo cp -R --no-preserve=ownership,mode "$origen/." /var/www/fox.t42.pro/0.5.0/
+sudo find /var/www/fox.t42.pro/0.5.0 -type d -exec chmod 755 {} +
+sudo find /var/www/fox.t42.pro/0.5.0 -type f -exec chmod 644 {} +
 sudo restorecon -RF /var/www/fox.t42.pro
 ```
 

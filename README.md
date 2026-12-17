@@ -1,8 +1,8 @@
 # La caza del zorro · fox.t42.pro
 
-Libro-juego de T42 con cuatro voces, 32 escenas y una edición iPXE. Las partidas web se conservan en la pestaña y pueden recuperarse mediante una clave. Las cinco puertas conectan con Kamala, AUX, AlaWise, T42 y Ask Jeeves.
+Libro-juego de T42 con cuatro voces, 32 escenas y una edición iPXE. Puck y Miniyo.v2 pueden proponer texto al libro mediante la pasarela de modelos. Las partidas web se conservan en la pestaña y pueden recuperarse mediante una clave. Las cinco puertas conectan con Kamala, AUX, AlaWise, T42 y Ask Jeeves.
 
-El código de esta edición procede de `1wise/labyrinth.t42.pro`, versión 0.4.2. El libro y su sitio son independientes. La sala de equipo sigue enlazando a `labyrinth.t42.pro`.
+El código de esta edición procede de `1wise/labyrinth.t42.pro`, versión 0.5.0. El libro y su sitio son independientes. La sala de equipo sigue enlazando a `labyrinth.t42.pro`.
 
 - `web/public/zorro/` contiene la web, el tablero, imágenes y el menú iPXE.
 - `t42d/` contiene los folios, los generadores y la lógica necesaria para regenerar el libro web y la edición iPXE.
@@ -26,3 +26,9 @@ python3 t42d/edicion.py web/public/zorro/zorro.ipxe
 La guía de despliegue está en [web/deploy/excalibur/fox/README.md](web/deploy/excalibur/fox/README.md).
 
 Autor y créditos [AlaWise · OpenMinds](https://www.alawise.es/1-s).
+
+## Compañeros y modelos
+
+Puck detiene la jugada para pedir una segunda mirada cuando se repite tres veces la misma voz. El jugador puede reconsiderarla o seguir. Miniyo.v2 y Puck también pueden proponer texto sobre la última hoja. El lector revisa y acepta cada aportación. La clave iPXE recupera las elecciones. Las aportaciones de IA se conservan en la pestaña y en el libro HTML descargado, por lo que hay que descargarlo para conservarlas al cerrar la sesión.
+
+Los modelos locales y las consultas a OpenAI, Gemini, Grok, Claude, Mistral, DeepSeek o Qwen utilizan Ask Jeeves 0.2.0. La integración prevé el mismo acceso protegido de ese laboratorio y requiere comprobar su instalación y estado en Excalibur. Las opciones mostradas no acreditan que cada motor esté iniciado. Cada consulta a un proveedor usa la clave introducida por el jugador y puede generar cargos. La clave no se guarda en el libro ni en la sesión.
