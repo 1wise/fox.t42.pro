@@ -1,4 +1,4 @@
-// Timestamp: 2026-12-17 | Version: 0.6.0 | Author & Credits: https://www.alawise.es/1-s
+// Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -44,7 +44,7 @@ for(const [n,fila] of orden.entries())for(const [j,i] of fila.entries()){
   assert.ok(parte.includes('set gm_lib ${gm_lib}'+(j+1)));
   assert.equal(parte.includes('menu Un momento'),Boolean(paginas[n].opciones[i][2]));
 }
-for(const comp of ['Gemma','Puck','Miniyo.v2']){
+for(const comp of ['Mariane','Puck','Miniyo.v2']){
   const req={companero:comp,escena:'patio',pregunta:'¿Un barco?',frase:'Navega.',infantil:true};
   const loc=preparar({...req,modelo:locales[2]});
   assert.ok(loc.datos.pregunta.includes(comp));

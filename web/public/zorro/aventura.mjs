@@ -1,4 +1,4 @@
-// Timestamp: 2026-12-17 | Version: 0.7.0 | Author & Credits: https://www.alawise.es/1-s
+// Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s
 // A book is a pure replay of an edition, a seed and the keys actually chosen.
 // Small independent streams keep later evidence stable when the reader takes a detour.
 import {casos,giros,entradasDeCaso} from './misterios.mjs';
@@ -100,7 +100,7 @@ function componer(s){
       ['¿Qué hora se escribió a mano?', 'En el talón, a lápiz, leí '+local+'. La cifra coincidía hasta en el último rasgo.'],
       ['¿Quién da cuerda al reloj del corredor?', 'Mateo guardaba dos llaves distintas. Ningún mecanismo transmitía la hora de una esfera a otra.'],
       ['¿Qué marcaría el corredor diecisiete minutos después?', 'Giré la rueda de cartón de Guillermo. La aguja pequeña apuntó a las '+momento+'.'],
-      ['¿Copiamos las '+local+' sin más?', 'Gemma me hizo escribir «corredor» junto a la cifra. Dejé otra línea para la torre.', '¿Adelanta o atrasa el reloj que imprimió la cifra?']
+      ['¿Copiamos las '+local+' sin más?', 'Mariane me hizo escribir «corredor» junto a la cifra. Dejé otra línea para la torre.', '¿Adelanta o atrasa el reloj que imprimió la cifra?']
     ],
     examen:opciones([real,local,hora(instante+2*df),hora(instante-df)],real,90,'Compara la esfera que imprimió el talón con la hora oficial.','¿Qué hora daba la torre al emitirse el resguardo '+marca+'?')
   };
@@ -125,7 +125,7 @@ function componer(s){
     opciones:[
       ['¿Qué parada figura en el matasellos de origen?', 'El dibujo del matasellos confirmó la salida desde '+origen+'.'],
       ['¿Se cuenta el punto de partida?', 'El cartero armó un circuito con cuatro monedas. Movió el dedo una vez antes de contar «uno».'],
-      ['¿Qué se oía al entregar el sobre?', 'El pájaro imitó '+ruidos[b]+'. Gemma se volvió hacia el lugar de donde venía el sonido.'],
+      ['¿Qué se oía al entregar el sobre?', 'El pájaro imitó '+ruidos[b]+'. Mariane se volvió hacia el lugar de donde venía el sonido.'],
       ['¿Iremos a la parada más cercana a casa?', 'Miré la ruta desde la puerta del 4.3. El cartero jamás había pasado por allí.', '¿En qué parada comienza el recorrido del sobre?']
     ],
     examen:opciones(puestos,sitio,92,'Empieza en el origen y cuenta un tramo por cada cambio de parada. Revisa el sentido de la marcha.','¿Dónde dejó el correo el sobre de Miniyo.v2?')
@@ -140,7 +140,7 @@ function componer(s){
     gemma:'Intenté contar con las patas y siempre me sobra una nota. ¿Puedes llevar el compás?',
     mini:'Es fácil perder un minuto entre dos sonidos. Yo he perdido tardes enteras entre dos promesas.',
     opciones:[
-      ['¿Cuántos huecos hay entre las '+(pausa+1)+' notas?', 'Tendí un hilo entre dos botones. Para unirlos me bastó un solo hilo. Gemma trajo los demás botones.'],
+      ['¿Cuántos huecos hay entre las '+(pausa+1)+' notas?', 'Tendí un hilo entre dos botones. Para unirlos me bastó un solo hilo. Mariane trajo los demás botones.'],
       ['¿Ponemos el último sonido a las '+fin+'?', 'Fijamos la última nota con una chincheta y extendimos la cinta del relojero hacia la izquierda.'],
       ['¿Qué se oyó junto al primer golpe?', 'El chasquido de la prensa. El papel salió al mismo tiempo que empezó la melodía.'],
       ['¿Descontamos '+(pausa+1)+' minutos completos?', 'Retrocedí una casilla por nota. Al final tuve que devolver la primera, que ya estaba bajo el dedo.', 'Si solo hubieran sonado dos notas, ¿cuántos minutos habrían pasado?']
@@ -158,7 +158,7 @@ function componer(s){
       ['¿Cuántas luces corresponden a '+nombres[0]+'?', 'El libro del farero tiene dos alfileres en la primera página. En cada página siguiente añadió uno.'],
       ['¿Cuál es el orden de los cuatro puestos?', 'Colocamos las tarjetas en fila. La última, la de '+nombres[3]+', quedó junto a la ventana.'],
       ['¿Se repitieron los '+codigoLuz+'?', 'El cuervo asintió. Dos observadores dibujaron la misma señal en cuadernos distintos.'],
-      ['¿Contamos también las luces de ensayo?', 'Al sumar las dos series, Gemma vio que el último destello caía fuera de la lista.', '¿Se firmó el recibo durante el ensayo?']
+      ['¿Contamos también las luces de ensayo?', 'Al sumar las dos series, Mariane vio que el último destello caía fuera de la lista.', '¿Se firmó el recibo durante el ensayo?']
     ],
     examen:opciones(agentes,emisor,94,'Empieza con dos luces y añade una por cada nombre. Usa solo la firma.','¿Quién firmó con '+codigoLuz+'?')
   };
@@ -170,7 +170,7 @@ function componer(s){
     opciones:[
       ['¿Qué símbolo del mapa representa '+ruidos[b]+'?', 'Encontré el dibujo junto a una curva del camino y lo calqué en el margen del resguardo.'],
       ['¿Qué estación recibió el envío '+marca+'?', 'El sobre llevaba una sola marca de entrega. La comparamos con el dibujo del mapa.'],
-      ['¿Puede repetir el cuervo el último sonido?', 'Gemma cerró los ojos. De nuevo escuchamos '+ruidos[b]+'.'],
+      ['¿Puede repetir el cuervo el último sonido?', 'Mariane cerró los ojos. De nuevo escuchamos '+ruidos[b]+'.'],
       ['¿Aceptamos la primera parada que se nos ocurra?', 'Probamos con '+puestos[(b+1)%4]+'. El cuervo negó con la cabeza e imitó '+ruidos[(b+1)%4]+'.', 'El pájaro oyó algo concreto. ¿Encaja con el lugar elegido?']
     ],
     examen:opciones(puestos,sitio,95,'Relaciona el sonido que imitó el cuervo con la leyenda del mapa.','¿Dónde oyó el cuervo '+ruidos[b]+' al entregarse el sobre?')
@@ -186,7 +186,7 @@ const entradas=[
  ['La lupa de Guillermo','buscamos una marca al trasluz','En el archivo, Guillermo nos acercó una lupa.','¿Qué se oculta entre las fibras?','Al trasluz surgió una línea de números.'],
  ['Los hilos del jardín','seguimos el hilo de los recados','En la verja había un cordel que entraba por la ventana del 4.3.','¿Qué cuelga del cordel?','Tiramos hasta que una pinza de latón chocó con mi anillo.'],
  ['El rumor del seto','nos quedamos a escuchar','Del seto llegó el ruido de un papel que alguien desdoblaba.','¿Volverá a sonar el papel?','El cuervo abrió el pico. Esta vez cayeron dos mitades perfectamente dobladas.'],
- ['El truco del espejo','le dimos la vuelta a la primera hipótesis','Gemma se detuvo ante el espejo del vestíbulo. Una línea de tinta solo era legible en el reflejo.','¿Qué dice la línea invertida?','En el espejo se leía «Devuélvase al portador».']
+ ['El truco del espejo','le dimos la vuelta a la primera hipótesis','Mariane se detuvo ante el espejo del vestíbulo. Una línea de tinta solo era legible en el reflejo.','¿Qué dice la línea invertida?','En el espejo se leía «Devuélvase al portador».']
 ];
 function encuentro(ctx,i){
   const {ambiente,detalle,marca,caso}=ctx;
@@ -199,15 +199,15 @@ function encuentro(ctx,i){
     opciones:[
       ['¿Guardamos la muestra junto al número '+marca+'?', 'Envolví la muestra en papel de seda. Así podríamos volver a comparar las dos sin mezclarlas.'],
       ['¿A qué envío pertenece el número '+marca+'?', 'Mateo localizó el asiento. Solo un sobre llevaba ese número y había salido a nombre de Miniyo.v2.'],
-      [preg,res+' Gemma sujetó el comprobante con la pata.'],
+      [preg,res+' Mariane sujetó el comprobante con la pata.'],
       ['¿Basta con encontrar '+detalle+' para identificar al remitente?', 'Me miré la manga. También allí se había quedado una señal al tocar el recibo.','Una marca pasa de mano en mano. ¿Cómo distinguir quién la dejó primero?']
     ]
   };
 }
 const puentes=[
- ['Guardé la prueba en el bolsillo interior.','Gemma acercó la nariz a mi cuaderno.','Una mancha de tinta señaló el siguiente renglón.'],
+ ['Guardé la prueba en el bolsillo interior.','Mariane acercó la nariz a mi cuaderno.','Una mancha de tinta señaló el siguiente renglón.'],
  ['Reconstruimos el trayecto con un cordel.','El siguiente eslabón estaba a la vista.','El cuervo volvió sobre sus pasos.'],
- ['Esperamos a que se apagara el último ruido.','El silencio nos regaló unos instantes.','Al levantar la vista, Gemma ya estaba escuchando.'],
+ ['Esperamos a que se apagara el último ruido.','El silencio nos regaló unos instantes.','Al levantar la vista, Mariane ya estaba escuchando.'],
  ['Dejé una interrogación en el margen.','Probamos a leer los hechos en sentido inverso.','Puck me pidió que guardara las dos versiones.']
 ];
 function umbral(ctx,h){
@@ -220,7 +220,7 @@ function umbral(ctx,h){
     opciones:[
       ['¿Mostramos el resguardo '+marca+'?','Le enseñé el resguardo y la muestra. La Marmota reconoció el rastro de '+detalle+' y me dio una hoja arrancada del diario.'],
       ['¿Trazamos la vuelta desde '+sitio+'?','Con una ramita dibujamos un camino hasta la puerta del colegio. Alguien añadió un desvío al jardín.'],
-      ['¿Quién escucha detrás del seto?','Gemma se tumbó en la hierba. Al cabo de un rato apareció una mano diminuta entre las hojas.'],
+      ['¿Quién escucha detrás del seto?','Mariane se tumbó en la hierba. Al cabo de un rato apareció una mano diminuta entre las hojas.'],
       ['¿Ocultamos '+caso.resto+' para darle una coartada?','Ofrecí una excusa perfecta. Desde el seto una voz cansada contestó «De esas ya tengo demasiadas».','Si la excusa funciona, ¿quién tendrá que repetirla mañana?']
     ]
   };
@@ -235,7 +235,7 @@ function confesion(ctx,i){
     mini:'Lo que más vergüenza me daba era que mi aventura pareciese pequeña cuando la contara en voz alta.',
     opciones:[
       ['¿Conservamos '+caso.resto+' como prueba?', 'Entregué a Guillermo lo que había guardado en mi pañuelo. Nos pidió una declaración de primera mano.'],
-      ['¿Podemos '+caso.rescate+' entre todos?', 'Repartimos el trabajo. La Marmota prestó las herramientas y Gemma se quedó de guardia.'],
+      ['¿Podemos '+caso.rescate+' entre todos?', 'Repartimos el trabajo. La Marmota prestó las herramientas y Mariane se quedó de guardia.'],
       ['¿Escuchamos su versión sin interrumpir?', 'Miniyo.v2 contó la historia sin levantar los ojos. Al acabar pidió permiso para repetir el principio.'],
       ['¿Publicamos la versión que más nos conviene?', 'Puse mi versión sobre la mesa. Miniyo.v2 sacó la suya. En las dos faltaba la misma mañana de clase.','¿Qué diría el único testigo que todavía no ha firmado?']
     ]
@@ -249,9 +249,9 @@ function cierre(ctx,i){
     gemma:'Ya podemos cerrar el expediente '+ctx.marca+'. ¿Qué quedará de esta noche cuando nadie recuerde nuestros nombres?',
     mini:'La Marmota me ha propuesto salir a ver mundo otra vez. Le he dicho que sí. Hemos quedado a la salida de clase.',
     opciones:[
-      ['¿Qué guardará el archivo del caso '+ctx.marca+'?', 'Dejé en una caja '+caso.resto+'. Bajo la tapa, Gemma estampó su huella junto a mi nombre.'],
+      ['¿Qué guardará el archivo del caso '+ctx.marca+'?', 'Dejé en una caja '+caso.resto+'. Bajo la tapa, Mariane estampó su huella junto a mi nombre.'],
       ['¿Dibujamos el regreso desde '+ctx.sitio+'?', 'Hicimos un mapa que se lee en ambos sentidos. Miniyo.v2 lo dobló y lo puso dentro de su cuaderno.'],
-      ['¿Dejamos que Gemma dicte el final?', '«Todavía se oye el jardín», dijo. Apagué la lámpara para escuchar mejor.'],
+      ['¿Dejamos que Mariane dicte el final?', '«Todavía se oye el jardín», dijo. Apagué la lámpara para escuchar mejor.'],
       ['¿Qué habría ocurrido sin '+caso.resto+'?', 'Escribí esa pregunta en la guarda del libro. A la mañana siguiente alguien había comenzado otro capítulo.']
     ]
   };

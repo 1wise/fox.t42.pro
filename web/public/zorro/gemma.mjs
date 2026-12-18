@@ -1,4 +1,5 @@
-// Timestamp: 2026-12-17 | Version: 0.6.0 | Author & Credits: https://www.alawise.es/1-s
+// Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s
+import {paso} from './pasarela.mjs';
 import {titulo,paginas,voces,orden,leerBarco,carta,laminas,examen,veredicto,gremio} from './barcos.mjs';
 import {locales,proveedores,preparar,consultar} from './companeros.mjs';
 
@@ -62,7 +63,7 @@ function diario(el,h){
   if(extras[h.n]) el.append(nod('p',extras[h.n]));
 }
 function dedicatoria(el){
-  citar(el,'Gemma',carta(datos));
+  citar(el,'Mariane',carta(datos));
   el.append(nod('p',voces[datos.pie][0]+' · '+voces[datos.pie][1]));
 }
 function mostrar(inicio=false){
@@ -89,7 +90,7 @@ function mostrar(inicio=false){
   a.replaceChildren();
   if(vista==='pregunta'){
     t.append(nod('p',pag.relato));
-    citar(t,'Gemma',pag.gemma);
+    citar(t,'Mariane',pag.gemma);
     orden[n].forEach((i,k)=>boton(pag.opciones[i][0],()=>elegir(k),k+1));
   }else if(vista==='respuesta'){
     const h=datos.hojas[n];
@@ -107,6 +108,7 @@ function mostrar(inicio=false){
     else t.append(nod('p','El libro ya es tuyo. Para obtener la plaza honorífica de Fox Malapinta, defiende tres conclusiones con las pruebas del expediente.'));
     if(!laureado)boton('Defender el caso',()=>{prueba=0;examinar();});
     boton('Leer y guardar mi libro',abrirLibro);
+    a.append(paso({clave:'G'+clave}));
     boton('Abrir otro expediente',()=>cambiar(''));
   }
   if(!inicio){
@@ -174,8 +176,8 @@ function abrirLibro(){
   parar();
   const libro=ver('historia');
   libro.replaceChildren(nod('h2',titulo));
-  if(!clave)libro.append(nod('p','Elige la primera pregunta para escribir junto a Gemma. Aquí aparecerán vuestras páginas.'));
-  else libro.append(nod('p','Con Gemma, Miniyo.v2 y Puck · G'+clave));
+  if(!clave)libro.append(nod('p','Elige la primera pregunta para escribir junto a Mariane. Aquí aparecerán vuestras páginas.'));
+  else libro.append(nod('p','Con Mariane, Miniyo.v2 y Puck · G'+clave));
   for(const h of datos.hojas){
     const bloque=nod('div','','hist');
     bloque.append(nod('h3',h.pag.titulo));
@@ -183,7 +185,7 @@ function abrirLibro(){
     pintar(img,h.n);
     bloque.append(img);
     bloque.append(nod('p',h.pag.relato));
-    citar(bloque,'Gemma',h.pag.gemma);
+    citar(bloque,'Mariane',h.pag.gemma);
     bloque.append(nod('p','—'+h.pregunta));
     const duda=h.pag.opciones[h.i][2];
     if(duda)citar(bloque,'Puck',duda);
@@ -192,7 +194,7 @@ function abrirLibro(){
     libro.append(bloque);
   }
   if(datos.fin){
-    libro.append(nod('h3','Carta de Gemma'));
+    libro.append(nod('h3','Carta de Mariane'));
     dedicatoria(libro);
     if(laureado){
       const placa=nod('div','','acta');
@@ -283,6 +285,9 @@ ver('adulto').onclick=()=>{
     });
     ver('detalle').append(nod('p','En esta partida destacó «'+voces[datos.pie][1]+'». En caso de empate cuenta la última de las miradas empatadas. Las cifras describen solo esta historia.'));
   }
+  const enlace=clave && paso({clave:'G'+clave});
+  ver('continuar').replaceChildren(...(enlace?[enlace]:[]));
+  ver('continuar').hidden=!enlace;
   ver('familia').showModal();
 };
 
@@ -331,7 +336,7 @@ if(taller){
     ver('api').hidden=locales.includes(mod.value);
   };
   voz.onchange=()=>{
-    mod.value={'Gemma':locales[2],'Miniyo.v2':locales[1],'Puck':locales[0]}[voz.value];
+    mod.value={'Mariane':locales[2],'Miniyo.v2':locales[1],'Puck':locales[0]}[voz.value];
     mod.onchange();
   };
   voz.onchange();

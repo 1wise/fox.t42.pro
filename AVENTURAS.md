@@ -1,4 +1,4 @@
-# La caza del zorro · 0.7.0
+# La caza del zorro · 0.7.1
 
 La misma aventura se abre como libro en `libro.html` o como partida en `caza.html`. El acceso antiguo `gemma.html` también abre el libro nuevo. Los tres usan `partida.mjs`. Sirve el contenido de `web/public/zorro` como sitio estático, con los módulos .mjs enviados como JavaScript.
 
@@ -25,6 +25,7 @@ Desde «Archivo» se puede seguir jugando a La hora del cuervo en `cuervo.html` 
 ```sh
 node tests/aventura.mjs
 node tests/gemma.mjs
+node tests/mariane.mjs
 python3 -m unittest discover -s tests
 python3 -m unittest discover -s t42d
 ```

@@ -1,9 +1,9 @@
-// Timestamp: 2026-12-17 | Version: 0.6.0 | Author & Credits: https://www.alawise.es/1-s
+// Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s
 // Generate small text-only menus directly from the illustrated edition.
 // Never chain a remote image or send the child's decisions over the network.
 import {paginas,orden,titulo,examen,gremio} from '../web/public/zorro/barcos.mjs';
 const plano=s=>s.normalize('NFD').replace(/[\u0300-\u036f¿¡«»]/g,'').replaceAll('…','...');
-const lineas=['#!ipxe','# Timestamp: 2026-12-17 | Version: 0.6.0 | Author & Credits: https://www.alawise.es/1-s',
+const lineas=['#!ipxe','# Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s',
  'set gm_lib G','goto gm0'];
 function brecha(txt){
   let fila='';
@@ -20,7 +20,7 @@ for(const [n,pag] of paginas.entries()){
   const id='gm'+n;
   lineas.push(':'+id,'menu '+plano(titulo)+' / '+(n+1)+' de 8 / '+plano(pag.titulo));
   brecha(pag.relato);
-  brecha('Gemma. '+pag.gemma);
+  brecha('Mariane. '+pag.gemma);
   lineas.push('item --gap');
   for(const [k,i] of orden[n].entries()){
     const num=k+1;

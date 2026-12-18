@@ -1,14 +1,14 @@
 #!ipxe
-# Timestamp: 2026-12-17 | Version: 0.6.0 | Author & Credits: https://www.alawise.es/1-s
+# Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s
 set gm_lib G
 goto gm0
 :gm0
 menu La hora del cuervo / 1 de 8 / Tres firmas
 item --gap A las 07:42, tres vecinos del 4.3 situan a Miniyo.v2 en el
-item --gap colegio. A esa misma hora, la maestra pregunta por el. Gemma
+item --gap colegio. A esa misma hora, la maestra pregunta por el. Mariane
 item --gap deja a mis pies los tres partes. Hasta la mancha de tinta
 item --gap coincide.
-item --gap Gemma. Conozco su rastro. Pasa de largo ante la escuela. Por
+item --gap Mariane. Conozco su rastro. Pasa de largo ante la escuela. Por
 item --gap donde empezamos?
 item --gap
 item --key 1 gm0_1 [1] Coinciden tambien las erratas?
@@ -81,10 +81,10 @@ choose gm_ir || goto gmfin
 goto ${gm_ir}
 :gm1
 menu La hora del cuervo / 2 de 8 / El precio de una cancion
-item --gap Bajo el olmo, un cuervo guarda un trozo de queso. Gemma alza el
-item --gap hocico. Maitre Corbeau.... El cuervo esconde el queso y deja
+item --gap Bajo el olmo, un cuervo guarda un trozo de queso. Mariane alza
+item --gap el hocico. Maitre Corbeau.... El cuervo esconde el queso y deja
 item --gap caer un sobre. Dentro hay una sola fotografia.
-item --gap Gemma. Me ha reconocido. Esta vez tendremos que ganarnos su
+item --gap Mariane. Me ha reconocido. Esta vez tendremos que ganarnos su
 item --gap confianza. Que le preguntamos?
 item --gap
 item --key 1 gm1_1 [1] A que hora cantaste?
@@ -98,7 +98,7 @@ goto ${gm_ir}
 :gm1_1
 set gm_lib ${gm_lib}1
 menu El precio de una cancion / ${gm_lib}
-item --gap Senalo su queso intacto. Todavia no he cantado. Gemma bajo las
+item --gap Senalo su queso intacto. Todavia no he cantado. Mariane bajo las
 item --gap orejas para ocultar la risa.
 item --gap
 item --gap Del diario de Miniyo.v2. Me pidio que sonriera en el umbral.
@@ -157,8 +157,8 @@ item --gap La placa original muestra a Miniyo.v2 bajo el reloj del portal
 item --gap de la escuela. Se leen las 07:39. La imagen termina a la altura
 item --gap de sus rodillas. El interior del edificio queda fuera del
 item --gap encuadre.
-item --gap Gemma. Yo habria jurado que entraba. Ahora no se siquiera hacia
-item --gap donde iba.
+item --gap Mariane. Yo habria jurado que entraba. Ahora no se siquiera
+item --gap hacia donde iba.
 item --gap
 item --key 1 gm2_1 [1] Podemos darlo por presente en clase?
 item --key 2 gm2_2 [2] Hay una segunda exposicion?
@@ -178,8 +178,8 @@ goto ${gm_ir}
 :gm2_1ok
 set gm_lib ${gm_lib}1
 menu La puerta sin fondo / ${gm_lib}
-item --gap Gemma me hizo posar en la puerta. En mi retrato tambien parecia
-item --gap que iba a entrar. Volvimos por donde habiamos venido.
+item --gap Mariane me hizo posar en la puerta. En mi retrato tambien
+item --gap parecia que iba a entrar. Volvimos por donde habiamos venido.
 item --gap
 item --gap Del diario de Miniyo.v2. Quedar bien en una fotografia exige
 item --gap menos esfuerzo que llegar a tiempo.
@@ -229,7 +229,7 @@ item --gap El panadero ajusta el horno a la campana de la torre, la hora
 item --gap oficial. Esa manana, a las 07:30 de la torre, el reloj del
 item --gap portal marcaba 07:34. A las 07:45 marcaba 07:49. Ambos avanzaron
 item --gap sin saltos, al mismo ritmo.
-item --gap Gemma. El mecanismo marcha bien. Algo en esas dos parejas de
+item --gap Mariane. El mecanismo marcha bien. Algo en esas dos parejas de
 item --gap numeros me inquieta.
 item --gap
 item --key 1 gm3_1 [1] De que reloj depende el portal?
@@ -305,7 +305,7 @@ menu La hora del cuervo / 5 de 8 / La bandeja de Mateo
 item --gap El registro del 4.3 usa la hora de la torre. A las 07:39 recibio
 item --gap la fotografia. A las 07:42 publico el pie Miniyo.v2, en la
 item --gap escuela. La casilla de lectura personal de Mateo esta en blanco.
-item --gap Gemma. Dos veces las 07:39. Una en el cristal y otra en el
+item --gap Mariane. Dos veces las 07:39. Una en el cristal y otra en el
 item --gap registro. Son el mismo instante?
 item --gap
 item --key 1 gm4_1 [1] Podemos saber si Mateo la leyo?
@@ -351,7 +351,7 @@ goto ${gm_ir}
 :gm4_3ok
 set gm_lib ${gm_lib}3
 menu La bandeja de Mateo / ${gm_lib}
-item --gap Puse juntas las hojas. Gemma tapo las horas con la pata y dejo
+item --gap Puse juntas las hojas. Mariane tapo las horas con la pata y dejo
 item --gap al descubierto el nombre de cada reloj.
 item --gap
 item --gap Del diario de Miniyo.v2. Nunca escribi en la escuela. Escribi a
@@ -377,7 +377,7 @@ menu La hora del cuervo / 6 de 8 / Una mesa para cuatro
 item --gap Los tres vecinos admiten haber copiado el mismo boletin del 4.3.
 item --gap Ninguno vio a Miniyo.v2. Sobre la mesa, dos tazas aun humean.
 item --gap Bajo una de ellas asoma un barco de papel.
-item --gap Gemma. Es el olor de su mochila. Tambien huele a rio. Que
+item --gap Mariane. Es el olor de su mochila. Tambien huele a rio. Que
 item --gap hacemos con los tres testimonios?
 item --gap
 item --key 1 gm5_1 [1] Donde se juntan las tres versiones?
@@ -447,9 +447,9 @@ goto ${gm_ir}
 :gm6
 menu La hora del cuervo / 7 de 8 / El embarcadero
 item --gap Al pie del molino, Miniyo.v2 y la Marmota miran alejarse una
-item --gap flota de papel. Diles que me perdi, susurra el. Gemma se tumba a
-item --gap su lado. En la orilla hay un mapa trazado antes del amanecer.
-item --gap Gemma. Quiero que vuelva conmigo. Tambien quiero poder creerle
+item --gap flota de papel. Diles que me perdi, susurra el. Mariane se tumba
+item --gap a su lado. En la orilla hay un mapa trazado antes del amanecer.
+item --gap Mariane. Quiero que vuelva conmigo. Tambien quiero poder creerle
 item --gap manana.
 item --gap
 item --key 1 gm6_1 [1] Le cargamos la culpa a la Marmota?
@@ -523,8 +523,8 @@ goto ${gm_ir}
 menu La hora del cuervo / 8 de 8 / El nombre de la falta
 item --gap Al volver, la maestra abre el registro. El boletin sirve de
 item --gap coartada a Miniyo.v2. El espacio reservado a su declaracion
-item --gap sigue libre. Gemma me acerca el tintero.
-item --gap Gemma. Puedo seguir un rastro hasta el rio. No puedo seguirlo
+item --gap sigue libre. Mariane me acerca el tintero.
+item --gap Mariane. Puedo seguir un rastro hasta el rio. No puedo seguirlo
 item --gap hacia atras en el tiempo. Que dejamos por escrito?
 item --gap
 item --key 1 gm7_1 [1] Adjuntamos la placa sin recortar?
@@ -550,7 +550,7 @@ goto ${gm_ir}
 :gm7_2
 set gm_lib ${gm_lib}2
 menu El nombre de la falta / ${gm_lib}
-item --gap Anote la pregunta al final del acta. Gemma dejo una huella al
+item --gap Anote la pregunta al final del acta. Mariane dejo una huella al
 item --gap lado. Fue nuestra primera firma conjunta.
 item --gap
 item --gap Del diario de Miniyo.v2. Pedi la pluma. Por primera vez en toda

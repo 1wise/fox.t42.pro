@@ -1,4 +1,5 @@
-// Timestamp: 2026-12-17 | Version: 0.5.0 | Author & Credits: https://www.alawise.es/1-s
+// Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s
+import {paso} from './pasarela.mjs';
 import {nota} from './rutas.mjs';
 import {preparar, consultar, proveedores} from './companeros.mjs';
 import {libro, leer} from './pluma.mjs';
@@ -153,6 +154,11 @@ function encuadernar() {
   lista.ontoggle=()=>{
     if(lista.open && lista.childElementCount===1) estado.hojas.forEach((h,k)=>lista.append(hoja(h,k)));
   };
+  const enlace=paso({clave:copia.clave});
+  if(enlace){
+    enlace.className='button primary';
+    div.append(enlace);
+  }
   div.append(lista);
   div.append(hoja(estado.hojas.at(-1),num-1));
   abrir('El domingo robado',div);

@@ -1,4 +1,5 @@
 // Timestamp: 2026-12-16 | Version: 0.4.0 | Author & Credits: https://www.alawise.es/1-s
+import {paso} from './pasarela.mjs';
 import {cols, inicio, vecinos, turno, muestra, contar, proponer} from './motor.mjs';
 
 const nombres = ['Lince','Nutria','Búho','Liebre','Mirlo','Gato','Erizo','Tejón'];
@@ -11,7 +12,7 @@ const tintas = [
 ];
 const cuervo = {
   cantar: 'El cuervo deja el queso en el muro y se aclara la voz.',
-  plato: 'El cuervo parte el queso en dos. Acerca la mitad al zorro.',
+  plato: 'El cuervo parte el queso en dos. Acerca la mitad a Mariane.',
   callar: 'El cuervo guarda silencio también. Ahora se oye la persiana.'
 };
 const clave = 't42:jardin:4';
@@ -25,7 +26,7 @@ const fases = ['entrada','juego','salida','cerco','oficio','anden','vagon','lleg
 
 function nueva(nombre = 0, guia = 0) {
   return {nombre, guia, fase:'entrada', pos:'e1', guardia:[...inicio],
-          n:0, datos:null, elegidos:[], ultimo:'El zorro espera en e1.', miga:''};
+          n:0, datos:null, elegidos:[], ultimo:'Mariane espera en e1.', miga:''};
 }
 
 function cargar() {
@@ -104,7 +105,7 @@ function pintarMesa() {
     const y = 8 - Number(c[1]);
     piezas[i].style.transform = 'translate(' + (12.5 + 125*x) + '%, ' + (12.5 + 125*y) + '%)';
     piezas[i].classList.toggle('aliada', i > 0 && !jugar && ficha.fase !== 'cerco');
-    piezas[i].setAttribute('aria-label',(i ? 'Guardia ' + i : 'Zorro') + ' en ' + c);
+    piezas[i].setAttribute('aria-label',(i ? 'Guardia ' + i : 'Mariane') + ' en ' + c);
   });
   document.querySelector('.leyenda').lastElementChild.hidden = !jugar;
 }
@@ -125,7 +126,7 @@ function iniciar() {
 function entrada() {
   pagina.innerHTML = '<blockquote lang="fr">Maître Corbeau, sur un arbre perché,<br>Tenait en son bec un fromage.<footer>Jean de La Fontaine</footer></blockquote>' +
     '<p><strong>Puck</strong> · Al cuervo ya le pediste que cantara. ¿Qué vas a pedirles a los cuatro que vienen por ti?</p>' +
-    '<p>Juegas con el zorro. Alcanza la fila 8 dando un paso en diagonal por turno. Puedes retroceder.</p>';
+    '<p>Acompañas a Mariane. Alcanza la fila 8 dando un paso en diagonal por turno. Puedes retroceder.</p>';
   const campos = elemento('div','campo');
   campos.append(selector('Seudónimo', nombres, ficha.nombre),selector('Ángel de guardia', guias, ficha.guia));
   campos.querySelectorAll('select').forEach((el,i) => { el.id = i ? 'guia' : 'nombre'; });
@@ -143,7 +144,7 @@ function mover(dest) {
   ficha.paso = null;
   Object.assign(ficha,jugada);
   ficha.n++;
-  ficha.ultimo = 'Zorro de ' + origen + ' a ' + dest + '.';
+  ficha.ultimo = 'Mariane de ' + origen + ' a ' + dest + '.';
   if (jugada.paso) ficha.ultimo += ' Guardia de ' + jugada.paso.orig + ' a ' + jugada.paso.dest + '.';
   if (ficha.fase === 'salida' && ficha.datos) {
     ficha.elegidos = proponer(ficha.datos);
@@ -243,7 +244,7 @@ function avanzar(fase) {
 function salida() {
   pagina.append(elemento('h2','','Fin de guardia'),
     elemento('p','','Puck · Alto. Se suspende la caza.'),
-    elemento('p','','Los cuatro siguen en sus puestos. Al volverse, el zorro comprende que ahora guardan el camino de vuelta.'),
+    elemento('p','','Los cuatro siguen en sus puestos. Al volverse, Mariane comprende que ahora guardan el camino de vuelta.'),
     elemento('p','','El cuervo baja al muro. Todavía tiene el queso.'));
   const lista = elemento('div','opciones');
   for (const [id, nombre] of [['cantar','Pedirle una canción'],['plato','Poner un plato en el muro'],['callar','Guardar silencio']]) {
@@ -267,7 +268,7 @@ function oficio() {
 // The ticket stays with the traveler. Never use a story choice to infer a role.
 const billetes = {
   mano: ['Dos billetes', 'La Marmota cierra la taquilla de golpe. Salta. Durante dos estaciones mira por la ventanilla sin decir palabra.', '—Llevo media vida vendiendo estos billetes. Es la primera vez que alguien me dice «¿vienes?».', 'En el dorso del billete hay dos destinos, cada uno con su propia letra.'],
-  golpes: ['Cuatro golpes', 'El zorro da cuatro golpes. Desde fuera le contestan cuatro más. Se corre el cerrojo y entra el sol.', 'Los cuatro guardias llevan un buen rato sentados en el estribo. Le han dejado sitio.', 'El billete tiene cuatro agujeros. A contraluz parecen una ventana.'],
+  golpes: ['Cuatro golpes', 'Mariane da cuatro golpes. Desde fuera le contestan cuatro más. Se corre el cerrojo y entra el sol.', 'Los cuatro guardias llevan un buen rato sentados en el estribo. Le han dejado sitio.', 'El billete tiene cuatro agujeros. A contraluz parecen una ventana.'],
   freno: ['A petición del viajero', 'El tren se detiene en mitad de un prado. La Marmota llega corriendo, con los zapatos en la mano.', '—¡Aquí nunca había una parada! —dice. Y, encantada, clava en la hierba el cartel de la taquilla.', 'El billete lleva el nombre de una estación que ayer no existía.']
 };
 function sellar() {
@@ -304,7 +305,7 @@ function viaje() {
     lista.append(boton('Saltar al vagón',()=>avanzar('vagon')),boton('Tenderle la mano a la Marmota',()=>elegir('mano')));
   } else if (ficha.fase === 'vagon') {
     pagina.append(elemento('h2','','El vagón'),
-      elemento('p','','Por fin en marcha. El zorro se ríe solo, con el viento en las orejas.'),
+      elemento('p','','Por fin en marcha. Mariane se ríe sola, con el viento en las orejas.'),
       elemento('p','','En la primera curva, la puerta se cierra de golpe. El tirador se ha quedado fuera.'),
       elemento('p','','En la oscuridad, un cordón le roza la frente. Al otro lado de la pared se oye respirar a alguien.'));
     lista.append(boton('Tirar del cordón',()=>elegir('freno')),boton('Dar cuatro golpes',()=>elegir('golpes')));
@@ -362,9 +363,10 @@ function expediente() {
       elemento('blockquote','',billetes[ficha.billete]?.[3] || cuervo[ficha.miga]),
       elemento('p','','Mateo · Deja la taza donde estaba, por favor.'),
       elemento('p','','Libro de guardia · Cuento dos tazas. Solo veo una silla.'),
-      elemento('p','','La caza termina aquí. La beta de Ei abre su propio expediente y cuaderno.'));
-    const enlace = elemento('a','button primary','Entrar en la Pasarela');
-    enlace.href = 'jugar.html';
+      elemento('p','','Mariane cruza la verja. El billete y la receta abren el siguiente tomo.'));
+    const enlace = paso({sello:ficha.billete}) || elemento('a','','Entrar en la Pasarela');
+    if (!enlace.href) enlace.href = 'jugar.html';
+    enlace.className = 'button primary';
     pagina.append(enlace);
     pie.append(boton('Imprimir billete',()=>window.print(),'enlace'));
     return;

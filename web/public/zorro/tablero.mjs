@@ -1,4 +1,4 @@
-// Timestamp: 2026-12-17 | Version: 0.7.0 | Author & Credits: https://www.alawise.es/1-s
+// Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s
 import {cols} from './motor.mjs';
 
 // Selecting a destination narrows the available questions. Only a confirmed
@@ -54,11 +54,11 @@ export function mesa(crear,filtrar){
     }
     [tab.pos,...tab.guardia].forEach((p,i)=>{
       fichas[i].style.transform='translate('+(12.5+125*cols.indexOf(p[0]))+'%, '+(12.5+125*(8-Number(p[1])))+'%)';
-      fichas[i].setAttribute('aria-label',(i?'Guardia '+i:'Gemma')+' en '+p);
+      fichas[i].setAttribute('aria-label',(i?'Guardia '+i:'Mariane')+' en '+p);
     });
-    if(tab.pos[1]==='8')guia.textContent='Gemma ha cruzado la verja por '+tab.pos+'.';
-    else if(vista==='respuesta')guia.textContent='Gemma avanza de '+ult.origen+' a '+tab.pos+'. '+(tab.paso?'La guardia pasa de '+tab.paso.orig+' a '+tab.paso.fin+'.':'La guardia espera.');
+    if(tab.pos[1]==='8')guia.textContent='Mariane ha cruzado la verja por '+tab.pos+'.';
+    else if(vista==='respuesta')guia.textContent='Mariane avanza de '+ult.origen+' a '+tab.pos+'. '+(tab.paso?'La guardia pasa de '+tab.paso.orig+' a '+tab.paso.fin+'.':'La guardia espera.');
     else if(filtro)guia.textContent='Destino '+filtro+' · Elige una pregunta para confirmar el paso.';
-    else guia.textContent='Gemma está en '+tab.pos+'. Elige una pregunta para avanzar o toca una casilla iluminada para ver sus opciones.';
+    else guia.textContent='Mariane está en '+tab.pos+'. Elige una pregunta para avanzar o toca una casilla iluminada para ver sus opciones.';
   };
 }

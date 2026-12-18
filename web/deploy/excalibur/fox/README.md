@@ -1,10 +1,12 @@
-# Despliegue de Fox 0.5.0
+# Despliegue de Fox 0.7.1
 
 Desde la raíz del repositorio, ejecutar `cd web/deploy/excalibur/fox` y `origen=../../../public/zorro` antes de comenzar los pasos.
 
+Si Fox ya dispone de HTTPS, mantener el certificado y la configuración local. Preparar el directorio nuevo con los estáticos, verificar los permisos y cambiar únicamente la raíz de la versión en el bloque HTTPS existente. Comparar la ubicación protegida de Ask Jeeves antes de activar el taller. Conservar el directorio anterior para volver a él si falla una prueba.
+
 ## Modelos y acceso
 
-La configuración HTTPS de 0.5.0 reutiliza el laboratorio Ask Jeeves mediante `127.0.0.1:17942` y el archivo `/etc/nginx/jeeves.htpasswd`. La consulta queda protegida con el usuario y contraseña existentes del laboratorio. Verificar la configuración real y la disponibilidad de ese servicio antes de sustituir Nginx. El acceso al libro sigue abierto. Las consultas a modelos requieren autenticarse. Los proveedores externos requieren además la clave del propio usuario y su confirmación.
+La configuración HTTPS de 0.7.1 reutiliza el laboratorio Ask Jeeves mediante `127.0.0.1:17942` y el archivo `/etc/nginx/jeeves.htpasswd`. La consulta queda protegida con el usuario y contraseña existentes del laboratorio. Verificar la configuración real y la disponibilidad de ese servicio antes de sustituir Nginx. El acceso al libro sigue abierto. Las consultas a modelos requieren autenticarse. Los proveedores externos requieren además la clave del propio usuario y su confirmación.
 
 ## Excalibur · Fedora con Nginx
 
@@ -24,10 +26,10 @@ Si ya hay un bloque con ese nombre, integrar los cambios en su fichero tras hace
 ```bash
 test -f "$origen/libro.html" && test -f "$origen/rutas.mjs"
 sudo install -d -m 0755 /var/www/fox.t42.pro/.well-known/acme-challenge
-sudo mkdir -m 0755 /var/www/fox.t42.pro/0.5.0 &&
-  sudo cp -R --no-preserve=ownership,mode "$origen/." /var/www/fox.t42.pro/0.5.0/
-sudo find /var/www/fox.t42.pro/0.5.0 -type d -exec chmod 755 {} +
-sudo find /var/www/fox.t42.pro/0.5.0 -type f -exec chmod 644 {} +
+sudo mkdir -m 0755 /var/www/fox.t42.pro/0.7.1 &&
+  sudo cp -R --no-preserve=ownership,mode "$origen/." /var/www/fox.t42.pro/0.7.1/
+sudo find /var/www/fox.t42.pro/0.7.1 -type d -exec chmod 755 {} +
+sudo find /var/www/fox.t42.pro/0.7.1 -type f -exec chmod 644 {} +
 sudo restorecon -RF /var/www/fox.t42.pro
 ```
 

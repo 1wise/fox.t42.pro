@@ -1,4 +1,4 @@
-// Timestamp: 2026-12-17 | Version: 0.6.0 | Author & Credits: https://www.alawise.es/1-s
+// Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s
 // Fixed evidence is shared by every route. Choices change the investigation
 // and its prose, never the facts needed to defend a conclusion.
 export const voces=[
@@ -18,7 +18,7 @@ export const laminas=[
 ];
 export const paginas=[
  {titulo:'Tres firmas',lam:1,
-  relato:'A las 07:42, tres vecinos del 4.3 sitúan a Miniyo.v2 en el colegio. A esa misma hora, la maestra pregunta por él. Gemma deja a mis pies los tres partes. Hasta la mancha de tinta coincide.',
+  relato:'A las 07:42, tres vecinos del 4.3 sitúan a Miniyo.v2 en el colegio. A esa misma hora, la maestra pregunta por él. Mariane deja a mis pies los tres partes. Hasta la mancha de tinta coincide.',
   gemma:'Conozco su rastro. Pasa de largo ante la escuela. ¿Por dónde empezamos?',
   mini:'La Marmota me ofreció el mundo por el precio de una mañana. Pensé que aún me sobraría tiempo para volver.',
   opciones:[
@@ -28,13 +28,13 @@ export const paginas=[
     ['¿Bastan tres firmas para cerrar el caso?', 'Pedí a los tres que señalaran la ventana del aula. Cada dedo eligió un piso distinto.', 'Tres personas pueden leer el mismo periódico. ¿Cuántas han visto la noticia?']
   ]},
  {titulo:'El precio de una canción',lam:0,
-  relato:'Bajo el olmo, un cuervo guarda un trozo de queso. Gemma alza el hocico. «Maître Corbeau…». El cuervo esconde el queso y deja caer un sobre. Dentro hay una sola fotografía.',
+  relato:'Bajo el olmo, un cuervo guarda un trozo de queso. Mariane alza el hocico. «Maître Corbeau…». El cuervo esconde el queso y deja caer un sobre. Dentro hay una sola fotografía.',
   gemma:'Me ha reconocido. Esta vez tendremos que ganarnos su confianza. ¿Qué le preguntamos?',
   mini:'Me pidió que sonriera en el umbral. Nadie sonríe como yo cuando está a punto de faltar a clase.',
   opciones:[
     ['¿Qué pone en el reverso?', 'A lápiz, casi borrado, un número de placa. El nueve tenía el rabo abierto, como los de Guillermo.'],
     ['¿Qué camino siguió la placa?', 'El cuervo trazó en la tierra tres ramas que nacían de un mismo tronco.'],
-    ['¿A qué hora cantaste?', 'Señaló su queso intacto. «Todavía no he cantado». Gemma bajó las orejas para ocultar la risa.'],
+    ['¿A qué hora cantaste?', 'Señaló su queso intacto. «Todavía no he cantado». Mariane bajó las orejas para ocultar la risa.'],
     ['¿Y si le alabamos la voz otra vez?', '«Cantáis de maravilla», le dije. «También tú», contestó, «cuando necesitas algo». El queso seguía en su sitio.', 'El cuervo conoce la fábula. ¿Qué aprenderá de nosotros si insistimos?']
   ]},
  {titulo:'La puerta sin fondo',lam:3,
@@ -45,7 +45,7 @@ export const paginas=[
     ['¿Qué parte del umbral se ve?', 'Amplié el cristal. El marco proyectaba una sombra sobre los hombros. De las suelas, ni rastro.'],
     ['¿Hay una segunda exposición?', 'El fotógrafo abrió el portaplacas. Solo tenía una ranura. Para otra toma habría tenido que volver a su estudio.'],
     ['¿Qué se movía durante la toma?', 'El péndulo dejó una raya de plata. Miniyo.v2 había posado sin moverse.'],
-    ['¿Podemos darlo por presente en clase?', 'Gemma me hizo posar en la puerta. En mi retrato también parecía que iba a entrar. Volvimos por donde habíamos venido.', 'Si recortamos la calle de una fotografía, ¿desaparece la calle?']
+    ['¿Podemos darlo por presente en clase?', 'Mariane me hizo posar en la puerta. En mi retrato también parecía que iba a entrar. Volvimos por donde habíamos venido.', 'Si recortamos la calle de una fotografía, ¿desaparece la calle?']
   ]},
  {titulo:'El reloj del panadero',lam:5,
   relato:'El panadero ajusta el horno a la campana de la torre, la hora oficial. Esa mañana, a las 07:30 de la torre, el reloj del portal marcaba 07:34. A las 07:45 marcaba 07:49. Ambos avanzaron sin saltos, al mismo ritmo.',
@@ -65,7 +65,7 @@ export const paginas=[
     ['¿Qué dice el original sin abreviar?', 'Desplegué el papel doblado. Donde el pie decía «en», el original decía «a la puerta de».'],
     ['¿Quién convierte un acuse en publicación?', 'Seguimos el hilo hasta una caja de tipos. Cada tres minutos imprimía cuanto encontraba en la bandeja.'],
     ['¿Podemos saber si Mateo la leyó?', 'Esperamos al siguiente reparto. La máquina estampó el acuse con la silla de Mateo vacía.'],
-    ['¿Dos cifras iguales prueban simultaneidad?', 'Puse juntas las hojas. Gemma tapó las horas con la pata y dejó al descubierto el nombre de cada reloj.', 'Una cifra viene del portal y la otra de la torre. ¿Qué comparó el panadero?']
+    ['¿Dos cifras iguales prueban simultaneidad?', 'Puse juntas las hojas. Mariane tapó las horas con la pata y dejó al descubierto el nombre de cada reloj.', 'Una cifra viene del portal y la otra de la torre. ¿Qué comparó el panadero?']
   ]},
  {titulo:'Una mesa para cuatro',lam:2,
   relato:'Los tres vecinos admiten haber copiado el mismo boletín del 4.3. Ninguno vio a Miniyo.v2. Sobre la mesa, dos tazas aún humean. Bajo una de ellas asoma un barco de papel.',
@@ -78,7 +78,7 @@ export const paginas=[
     ['¿Mintieron los tres de común acuerdo?', 'Guillermo me ofreció su pluma. «Copia esto de buena fe. Mañana ya seremos cuatro».', 'Se puede repetir un error sin conocerlo. ¿Qué indicio demostraría un acuerdo?']
   ]},
  {titulo:'El embarcadero',lam:1,
-  relato:'Al pie del molino, Miniyo.v2 y la Marmota miran alejarse una flota de papel. «Diles que me perdí», susurra él. Gemma se tumba a su lado. En la orilla hay un mapa trazado antes del amanecer.',
+  relato:'Al pie del molino, Miniyo.v2 y la Marmota miran alejarse una flota de papel. «Diles que me perdí», susurra él. Mariane se tumba a su lado. En la orilla hay un mapa trazado antes del amanecer.',
   gemma:'Quiero que vuelva conmigo. También quiero poder creerle mañana.',
   mini:'Me perdí camino de la escuela. La primera vez fue un accidente. Después aprendí a perderme de memoria.',
   opciones:[
@@ -88,14 +88,14 @@ export const paginas=[
     ['¿Le cargamos la culpa a la Marmota?', '«Yo le hablé del mar», concedió la Marmota. Miniyo.v2 levantó la vista. «Yo elegí el río».', '¿Quién propuso el viaje y quién decidió quedarse?']
   ]},
  {titulo:'El nombre de la falta',lam:4,
-  relato:'Al volver, la maestra abre el registro. El boletín sirve de coartada a Miniyo.v2. El espacio reservado a su declaración sigue libre. Gemma me acerca el tintero.',
+  relato:'Al volver, la maestra abre el registro. El boletín sirve de coartada a Miniyo.v2. El espacio reservado a su declaración sigue libre. Mariane me acerca el tintero.',
   gemma:'Puedo seguir un rastro hasta el río. No puedo seguirlo hacia atrás en el tiempo. ¿Qué dejamos por escrito?',
   mini:'Pedí la pluma. Por primera vez en toda la mañana, nadie terminó la frase por mí.',
   opciones:[
     ['¿Adjuntamos la placa sin recortar?', 'Protegí la placa con dos hojas de pergamino. Miniyo.v2 escribió debajo lo que quedaba fuera del marco.'],
     ['¿Reconstruimos el viaje del mensaje?', 'Ordenamos las hojas sobre la mesa. Entre el retrato y el boletín cabía una aventura entera.'],
     ['¿Dejamos en blanco lo que nadie vio?', 'Tracé una línea donde faltaban los minutos. Miniyo.v2 acercó su silla y pidió escribir en ese margen.'],
-    ['¿Qué prueba podría hacernos cambiar de idea?', 'Anoté la pregunta al final del acta. Gemma dejó una huella al lado. Fue nuestra primera firma conjunta.']
+    ['¿Qué prueba podría hacernos cambiar de idea?', 'Anoté la pregunta al final del acta. Mariane dejó una huella al lado. Fue nuestra primera firma conjunta.']
   ]}
 ];
 export const orden=[[0,1,3,2],[2,3,1,0],[3,1,0,2],[1,0,2,3],[2,0,3,1],[1,0,3,2],[3,2,1,0],[0,3,2,1]];

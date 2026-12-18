@@ -1,12 +1,12 @@
 <!doctype html>
-<!-- Timestamp: 2026-12-17 | Version: 0.7.0 | Author & Credits: https://www.alawise.es/1-s -->
+<!-- Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s -->
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#112f29">
   <link rel="icon" type="image/svg+xml" href="assets/tetera.svg"><title>La caza del zorro · La saga del Laberinto</title>
-  <meta name="description" content="Cada partida escribe una aventura distinta con Gemma, Puck y Miniyo.v2. Alterna entre libro y tablero sin perder el rastro.">
+  <meta name="description" content="Cada partida escribe una aventura distinta con Mariane, Puck y Miniyo.v2. Alterna entre libro y tablero sin perder el rastro.">
   <link rel="stylesheet" href="gemma.css">
   <link rel="stylesheet" href="partida.css">
   <link rel="preload" href="assets/estampas.webp" as="image">
@@ -52,8 +52,9 @@
 </dialog>
 <dialog id="familia" aria-labelledby="famTit">
   <div class="fila"><h2 id="famTit">Archivo</h2><button data-fin>Cerrar</button></div>
-  <p>En el libro y en el tablero se juega la misma aventura. Cada pregunta mueve a Gemma una diagonal hacia la fila 8. Tras siete pasos, la última decisión cierra el relato. Al cerrar el octavo folio, defiende tus conclusiones ante Fox Malapinta para obtener una plaza honorífica. Puedes consultar «Mi libro» durante la prueba.</p>
+  <p>En el libro y en el tablero se juega la misma aventura. Cada pregunta mueve a Mariane una diagonal hacia la fila 8. Tras siete pasos, la última decisión cierra el relato. Al cerrar el octavo folio, defiende tus conclusiones ante Fox Malapinta para obtener una plaza honorífica. Puedes consultar «Mi libro» durante la prueba.</p>
   <p><strong id="codigo"></strong></p><p>Esta clave recupera el misterio, los pasos y las decisiones. Guarda el libro para conservar las aportaciones del taller y el sello del gremio.</p>
+  <p id="continuar" hidden></p>
   <form id="cargar"><label for="clave">Recuperar una aventura por su clave</label>
     <div class="fila"><input id="clave" placeholder="F7-8C417A52-132" maxlength="20" required pattern="[Ff]7-[0-9a-fA-F]{8}(-[1-4]{1,8})?" title="F7, ocho caracteres hexadecimales y, si hay decisiones, de 1 a 8 cifras entre 1 y 4" autocomplete="off"><button>Abrir</button></div>
   </form>
@@ -63,7 +64,7 @@
     <summary>Taller de escritura con IA para adultos</summary>
     <p>El libro funciona sin IA. Cada consulta envía solo la última escena y la elección a Ask Jeeves. Insertcoin las comparte con el proveedor elegido y puede tener coste. La clave API no se guarda. Revisad el texto antes de añadirlo.</p>
     <form id="consultas" autocomplete="off">
-      <label>Voz<select id="voz"><option>Gemma</option><option>Miniyo.v2</option><option>Puck</option></select></label>
+      <label>Voz<select id="voz"><option>Mariane</option><option>Miniyo.v2</option><option>Puck</option></select></label>
       <label>Modelo<select id="modelo"></select></label>
       <div id="api" hidden>
         <label>Modelo exacto<input id="exacto"></label>

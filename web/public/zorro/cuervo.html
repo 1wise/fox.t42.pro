@@ -1,12 +1,12 @@
 <!doctype html>
-<!-- Timestamp: 2026-12-17 | Version: 0.6.0 | Author & Credits: https://www.alawise.es/1-s -->
+<!-- Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s -->
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#112f29">
   <link rel="icon" type="image/svg+xml" href="assets/tetera.svg"><title>La hora del cuervo · La saga del Laberinto</title>
-  <meta name="description" content="Tres partes y una sola fotografía. Investiga con Gemma la desaparición de Miniyo.v2 y defiende el caso ante Fox Malapinta.">
+  <meta name="description" content="Tres partes y una sola fotografía. Investiga con Mariane la desaparición de Miniyo.v2 y defiende el caso ante Fox Malapinta.">
   <link rel="stylesheet" href="gemma.css">
   <link rel="preload" href="assets/estampas.webp" as="image">
   <script type="module" src="gemma.mjs"></script>
@@ -46,8 +46,9 @@
 </dialog>
 <dialog id="familia" aria-labelledby="famTit">
   <div class="fila"><h2 id="famTit">Archivo</h2><button data-fin>Cerrar</button></div>
-  <p>Cada una de las cuatro voces interroga a Gemma desde un ángulo distinto. Elige qué pregunta investigar. Al cerrar el octavo folio, defiende tus conclusiones ante Fox Malapinta para obtener una plaza honorífica. Puedes consultar «Mi libro» durante la prueba.</p>
+  <p>Cada una de las cuatro voces interroga a Mariane desde un ángulo distinto. Elige qué pregunta investigar. Al cerrar el octavo folio, defiende tus conclusiones ante Fox Malapinta para obtener una plaza honorífica. Puedes consultar «Mi libro» durante la prueba.</p>
   <p>La clave de este libro es <strong id="codigo"></strong>. Recupera las decisiones, sin los textos añadidos. Antes de cambiar de partida se puede guardar el libro en «Mi libro».</p>
+  <p id="continuar" hidden></p>
   <form id="cargar"><label for="clave">Recuperar una partida de la web o de iPXE</label>
     <div class="fila"><input id="clave" placeholder="G1234" maxlength="9" required pattern="[Gg][1-4]{1,8}" title="G y de uno a ocho números del 1 al 4" autocomplete="off"><button>Abrir</button></div>
   </form>
@@ -57,7 +58,7 @@
     <summary>Taller de escritura con IA para adultos</summary>
     <p>El libro funciona sin IA. Cada consulta envía solo la última escena y la elección a Ask Jeeves. Insertcoin las comparte con el proveedor elegido y puede tener coste. La clave API no se guarda. Revisad el texto antes de añadirlo.</p>
     <form id="consultas" autocomplete="off">
-      <label>Voz<select id="voz"><option>Gemma</option><option>Miniyo.v2</option><option>Puck</option></select></label>
+      <label>Voz<select id="voz"><option>Mariane</option><option>Miniyo.v2</option><option>Puck</option></select></label>
       <label>Modelo<select id="modelo"></select></label>
       <div id="api" hidden>
         <label>Modelo exacto<input id="exacto"></label>

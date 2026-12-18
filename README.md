@@ -1,5 +1,13 @@
 # La caza del zorro · fox.t42.pro
 
+## Mariane · 0.7.1
+
+Mariane es la zorra que acompaña al lector. Gemma es su modelo local inicial. El personaje mantiene su nombre aunque se elija otro motor. [Libro y tablero](AVENTURAS.md) comparten la partida. Las claves F7, G y numéricas siguen funcionando, al igual que los nombres de archivo de las ediciones anteriores.
+
+Para pasar al segundo tomo, abrir «Archivo» o cerrar el expediente y elegir «Continuar en el Laberinto con mi clave». El enlace abre Labyrinth 2.8 en una pestaña nueva. Solo incluye la clave de lectura en el fragmento de la URL. Esa clave permite reconstruir las elecciones. Las aportaciones privadas, el perfil y las claves de proveedor quedan fuera. En «El domingo robado» se encuentra en «Mi libro» desde la cuarta elección hasta la 160. El jardín clásico entrega el sello y la receta al cerrar el acta.
+
+## El domingo robado · Edición anterior
+
 Libro-juego de T42 con cuatro voces, 32 escenas y una edición iPXE. Puck y Miniyo.v2 pueden proponer texto al libro mediante la pasarela de modelos. Las partidas web se conservan en la pestaña y pueden recuperarse mediante una clave. Las cinco puertas conectan con Kamala, AUX, AlaWise, T42 y Ask Jeeves.
 
 El código de esta edición procede de `1wise/labyrinth.t42.pro`, versión 0.5.0. El libro y su sitio son independientes. La sala de equipo sigue enlazando a `labyrinth.t42.pro`.

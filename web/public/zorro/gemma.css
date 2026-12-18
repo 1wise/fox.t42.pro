@@ -1,4 +1,4 @@
-/* Timestamp: 2026-12-17 | Version: 0.6.0 | Author & Credits: https://www.alawise.es/1-s */
+/* Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s */
 *{box-sizing:border-box}
 :root{--mar:#155446;--papel:#fff8e6;--letra:#2c2a1f;--tinta:#854020;--oro:#deb978}
 body{margin:0;color:var(--papel);background:#102d26;
@@ -86,7 +86,7 @@ input,select{min-width:0;max-width:100%;display:block;flex:1}
   #texto,.estampa{animation:abre .28s ease-out}
   @keyframes abre{from{opacity:.35;transform:translateY(3px)}}
 }
-/* Timestamp: 2026-12-17 | Version: 0.6.0 | Author & Credits: https://www.alawise.es/1-s */
+/* Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s */
 body{background-color:#0e1715;background-image:linear-gradient(180deg,#08110fe3,#111815c9 55%,#0b1412ed),url(assets/zorro.webp)}
 h1{font-size:clamp(2.4rem,4.4vw,4.5rem)}
 h1 em{color:#ddbd83}
@@ -126,3 +126,7 @@ footer a{color:inherit;text-decoration-color:#ba9e63;text-underline-offset:4px}
 }
 
 .voz{font:600 .94rem/1.5 system-ui,sans-serif;letter-spacing:.03em;color:#38503c}
+/* Match the book's ink, paper and keyboard focus on both reading surfaces. */
+.pasarela{color:var(--mar);text-underline-offset:.2em}
+#acciones .pasarela{display:block;text-align:center;padding:12px 10px;color:#ffedc6;background:#15392e;border:1px solid #be9a5b;border-radius:3px;font:1.08rem/1.35 Georgia,serif}
+#acciones .pasarela:hover,#acciones .pasarela:focus-visible{color:white;background:#245245}
