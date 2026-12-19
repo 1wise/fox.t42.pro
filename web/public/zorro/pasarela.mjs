@@ -1,9 +1,15 @@
-// Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s
-// Labyrinth 2.8 reads the fragment on entry. Keep the edition and choices
-// together, without copying the author's notes, profile, alias or API key.
-export function destino({clave, sello} = {}) {
+/*
+ * Timestamp: 2026-12-19
+ * Version: 0.7.2
+ * Isolated Phase 1 -> Phase 2 navigation link builder for fox.t42.pro
+ * Author and Credits: https://www.alawise.es/1-s
+ */
+
+// Labyrinth reads the URL hash on entry. Only the deterministic reading key
+// (or garden seal) crosses over; private notes, profiles, and API keys stay local.
+export function destino({ clave, sello, mod_eqp = false } = {}) {
   const url = new URL('https://labyrinth.t42.pro/');
-  const datos = new URLSearchParams({from: 'fox'});
+  const datos = new URLSearchParams({ from: 'fox' });
   if (typeof clave === 'string' && /^(?:F7-[0-9A-F]{8}-[1-4]{1,8}|G[1-4]{1,8}|[1-4]{4,160})$/.test(clave)) {
     datos.set('clave', clave);
   } else if (['mano', 'golpes', 'freno'].includes(sello)) {
@@ -12,11 +18,13 @@ export function destino({clave, sello} = {}) {
   } else {
     return null;
   }
+  // Surface Labyrinth's Team Setup gate only when cooperative team mode applies.
+  if (mod_eqp) datos.set('tm_mod', 'team');
   url.hash = datos.toString();
   return url.href;
 }
 
-// Only explicit navigation leaves Fox. Keep the book open in its own tab.
+// Explicit navigation only: noopener + noreferrer guarantees zero cross-tab back-channel.
 export function paso(pase) {
   const url = destino(pase);
   if (!url) return null;
