@@ -265,6 +265,14 @@ function abrirLibro(){
   ver('aviso').textContent='';
   ver('descargar').hidden=!clave;
   if(ver('descargar-json'))ver('descargar-json').hidden=!clave;
+
+  // Advise players to download their book before continuing to Labyrinth (they will be prompted to upload it).
+  if (ver('aviso') && !ver('aviso-libro')) {
+    const aviso_lib = nod('p', 'Descarga tu libro (.html ilustrado o .json para el Laberinto) antes de continuar. En labyrinth.t42.pro se te pedirá que lo subas para reconstruir el guion.', 'aviso-libro');
+    aviso_lib.id = 'aviso-libro';
+    aviso_lib.style.cssText = 'font-size:0.9em;color:#174b3b;margin-top:0.5em;';
+    ver('descargar')?.insertAdjacentElement('afterend', aviso_lib);
+  }
   ver('leer').showModal();
   ver('leer').scrollTop=0;
 }
@@ -313,6 +321,7 @@ const bk_fmt = 't42-fox-book-v1';
 
 // Attach a sibling JSON download button beside the HTML download button without touching templates.
 const btn_jsn = nod('button', 'Descargar para el Laberinto (.json)');
+btn_jsn.title = 'Descarga este archivo: labyrinth.t42.pro te lo pedirá para continuar la historia';
 btn_jsn.id = 'descargar-json';
 btn_jsn.type = 'button';
 btn_jsn.hidden = !clave;
@@ -524,3 +533,4 @@ if(taller){
 }
 mostrar(true);
 guardar();
+
