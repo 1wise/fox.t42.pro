@@ -1,4 +1,4 @@
-// Timestamp: 2026-12-18 | Version: 0.7.1 | Author & Credits: https://www.alawise.es/1-s
+// Timestamp: 2026-12-19 | Version: 0.7.2 | Author & Credits: https://www.alawise.es/1-s
 import {paso} from './pasarela.mjs';
 import {voces,laminas,gremio} from './barcos.mjs';
 import {aventura,codigo,recuperar,nuevaSemilla} from './aventura.mjs';
@@ -264,6 +264,15 @@ function abrirLibro(){
   }
   ver('aviso').textContent='';
   ver('descargar').hidden=!clave;
+  if(ver('descargar-json'))ver('descargar-json').hidden=!clave;
+
+  // Advise players to download their book before continuing to Labyrinth (they will be prompted to upload it).
+  if (ver('aviso') && !ver('aviso-libro')) {
+    const aviso_lib = nod('p', 'Descarga tu libro (.html ilustrado o .json para el Laberinto) antes de continuar. En labyrinth.t42.pro se te pedirá que lo subas para reconstruir el guion.', 'aviso-libro');
+    aviso_lib.id = 'aviso-libro';
+    aviso_lib.style.cssText = 'font-size:0.9em;color:#174b3b;margin-top:0.5em;';
+    ver('descargar')?.insertAdjacentElement('afterend', aviso_lib);
+  }
   ver('leer').showModal();
   ver('leer').scrollTop=0;
 }
@@ -300,6 +309,81 @@ ver('descargar').onclick=async()=>{
   }catch{ver('aviso').textContent='No se ha podido guardar la ilustración. Vuelve a intentarlo cuando haya conexión.';}
   finally{ver('descargar').disabled=false;}
 };
+
+/*
+ * Timestamp: 2026-12-19
+ * Version: 0.7.2
+ * Canonical PII-free JSON book exporter for manual upload into labyrinth.t42.pro
+ * Author and Credits: https://www.alawise.es/1-s
+ */
+const v_prot = 't42-book/1';
+const bk_fmt = 't42-fox-book-v1';
+
+// Attach a sibling JSON download button beside the HTML download button without touching templates.
+const btn_jsn = nod('button', 'Descargar para el Laberinto (.json)');
+btn_jsn.title = 'Descarga este archivo: labyrinth.t42.pro te lo pedirá para continuar la historia';
+btn_jsn.id = 'descargar-json';
+btn_jsn.type = 'button';
+btn_jsn.hidden = !clave;
+if(ver('descargar')) ver('descargar').insertAdjacentElement('afterend', btn_jsn);
+
+// Build a clean, secret-free book bundle from the rendered story DOM so every
+// accepted AI workshop note and guild verdict carries over with zero PII.
+btn_jsn.onclick = () => {
+  const clv_lec = idLibro();
+  const chr_ts = new Date().toISOString();
+  const opc_lib = String(clave || '').split('').filter((d) => /[1-4]/.test(d));
+  const blq_hst = Array.from(ver('historia').querySelectorAll('.hist'));
+
+  const cap_lib = blq_hst.map((nod_hst, idx_cap) => {
+    const tit_cap = nod_hst.querySelector('h2,h3')?.textContent?.trim() || `Folio ${idx_cap + 1}`;
+    const txt_val = nod_hst.innerText.replace(/\n{3,}/g, '\n\n').trim();
+    return {
+      index: idx_cap + 1,
+      title: tit_cap,
+      content: txt_val,
+      text: txt_val,
+    };
+  });
+
+  // Extract guild defense / verdict text if the finale has been reached.
+  const def_grm = String((datos && datos.veredicto) || '').trim();
+  const txt_val = ver('historia').innerText.replace(/\n{3,}/g, '\n\n').trim();
+
+  // Matches Labyrinth 2.9 extractFoxBookBundle() (t42-fox-handoff-v2) with zero PII or API keys.
+  const lib_dat = {
+    schemaVersion: 't42-fox-handoff-v2',
+    sourceServer: 'fox.t42.pro',
+    receivedAt: chr_ts,
+    clave: clv_lec,
+    bookKey: clv_lec,
+    bookTitle: titulo || 'La caza del zorro',
+    bookEdition: 'fox-0.7.2',
+    bookFullText: txt_val,
+    bookChapters: cap_lib,
+    bookChoices: opc_lib,
+    extraData: {
+      bk_fmt,
+      v_prot,
+      src_app: 'fox',
+      chr_ts,
+      cns_men: true,
+      def_grm,
+    },
+  };
+
+  const arc_lib = new Blob([JSON.stringify(lib_dat, null, 2)], {
+    type: 'application/json;charset=utf-8',
+  });
+  const lnk_tmp = nod('a');
+  lnk_tmp.href = URL.createObjectURL(arc_lib);
+  lnk_tmp.download = `Fox-Malapinta-${clv_lec}.json`;
+  document.body.append(lnk_tmp);
+  lnk_tmp.click();
+  lnk_tmp.remove();
+  setTimeout(() => URL.revokeObjectURL(lnk_tmp.href), 30000);
+};
+
 function estreno(){
   cambiar({semilla:nuevaSemilla(recientes),clave:''});
 }
