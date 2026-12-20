@@ -1,5 +1,6 @@
 // Timestamp: 2026-12-19 | Version: 0.7.2 | Author & Credits: https://www.alawise.es/1-s
 import {paso} from './pasarela.mjs';
+import {crearRitmo} from './ritmo-fase1.mjs';
 import {voces,laminas,gremio} from './barcos.mjs';
 import {aventura,codigo,recuperar,nuevaSemilla} from './aventura.mjs';
 import {mesa} from './tablero.mjs';
@@ -21,12 +22,15 @@ let semilla,clave='',vista='pregunta',extras=[],pendiente='',siguiente,recientes
 let datos,titulo,vozAct,abortador,borrador,laureado=false,prueba=0,filtro='';
 let tablero=location.pathname.endsWith('caza.html');
 const taller=location.origin==='https://fox.t42.pro';
+let ritmo=crearRitmo();
 const idLibro=()=>codigo(semilla,clave);
 function restaurar(ant){
   if(!ant)return false;
   const reg=aventura(ant.semilla,ant.clave);
   semilla=ant.semilla;
   clave=ant.clave;
+  ritmo=crearRitmo(ant.ritmo);
+  ritmo.visibilidad(!document.hidden);
   prueba=Number.isInteger(ant.prueba)&&ant.prueba>=0&&ant.prueba<3?ant.prueba:0;
   laureado=reg.fin&&ant.laureado===true;
   vista=reg.fin?(laureado?'fin':['respuesta','prueba'].includes(ant.vista)?ant.vista:'fin')
@@ -38,13 +42,28 @@ function restaurar(ant){
 }
 function guardar(){
   try{
-    localStorage.setItem(llave,JSON.stringify({semilla,clave,vista,extras,laureado,prueba,recientes:recientes.slice(-6)}));
+    localStorage.setItem(llave,JSON.stringify({semilla,clave,vista,extras,laureado,prueba,recientes:recientes.slice(-6),ritmo:ritmo.guardar()}));
   }catch{
     ver('estado').textContent='Guarda la clave '+idLibro()+'. Este navegador no puede guardar la partida.';
   }
 }
 try{restaurar(JSON.parse(localStorage.getItem(llave)));}catch{}
 if(semilla===undefined){semilla=nuevaSemilla();recientes=[semilla];}
+ritmo.visibilidad(!document.hidden);
+const pausa=nod('button','Ausencia');
+pausa.type='button';
+const estadoPausa=nod('span');
+estadoPausa.setAttribute('role','status');
+ver('volver').after(pausa,estadoPausa);
+function pintarPausa(){
+  pausa.textContent=ritmo.ausente?'Reanudar':'Ausencia';
+  pausa.setAttribute('aria-pressed',String(ritmo.ausente));
+  estadoPausa.textContent=ritmo.ausente?'En pausa. Pulsa Reanudar para seguir.':'';
+}
+pausa.onclick=()=>{ritmo.ausencia(!ritmo.ausente);pintarPausa();guardar();};
+document.addEventListener('visibilitychange',()=>{ritmo.visibilidad(!document.hidden);if(document.hidden)guardar();});
+window.addEventListener('pagehide',()=>{ritmo.visibilidad(false);guardar();});
+window.addEventListener('pageshow',()=>ritmo.visibilidad(!document.hidden));
 
 function pintar(el,n){
   const i=(datos.hojas[n]?.pag||datos.pag).lam;
@@ -100,6 +119,8 @@ function mostrar(inicio=false){
   filtro='';
   pendiente='';
   datos=aventura(semilla,clave);
+  ritmo.mostrar(vista==='pregunta'?'folio:'+clave:vista==='prueba'?'defensa:'+prueba:null);
+  pintarPausa();
   titulo=datos.titulo;
   document.title=titulo+' · '+(tablero?'Tablero':'Libro')+' · Fox Malapinta';
   const corte=titulo.indexOf(' ');
@@ -143,6 +164,7 @@ function mostrar(inicio=false){
     t.append(nod('p',h.resultado));
     diario(t,h);
     boton(datos.fin?'Cerrar el expediente':'Pasar la página',()=>{
+      if(ritmo.ausente)return;
       vista=datos.fin?'fin':'pregunta';mostrar();
     });
   }else{
@@ -150,7 +172,9 @@ function mostrar(inicio=false){
     dedicatoria(t);
     if(laureado)t.append(nod('p',datos.veredicto));
     else t.append(nod('p','El libro ya es tuyo. Para obtener la plaza honorífica de Fox Malapinta, defiende tres conclusiones con las pruebas del expediente.'));
-    if(!laureado)boton('Defender el caso',()=>{prueba=0;vista='prueba';mostrar();});
+    if(!laureado)boton('Defender el caso',()=>{if(ritmo.ausente)return;prueba=0;vista='prueba';mostrar();});
+    const balance=ritmo.resumen(laureado);
+    if(balance.pasos.length)t.append(nod('p',`Tiempo activo: ${Math.round(balance.activoMs/1000)} s. ${balance.perfectDefense?'Perfect Round: defensa sin faltas.':laureado?'Defensa completada.':'Defensa pendiente.'}`));
     boton('Leer y guardar mi libro',abrirLibro);
     a.append(paso({clave:idLibro()}));
     boton('Nueva aventura',estreno);
@@ -176,8 +200,12 @@ function examinar(){
   t.replaceChildren(nod('p','El expediente sigue abierto en «Mi libro».'));
   a.replaceChildren();
   opciones.forEach((txt,i)=>boton(txt,()=>{
+    if(ritmo.ausente)return;
+    ritmo.decision();
     parar();
     if(i!==correcta){
+      ritmo.falta();
+      guardar();
       t.replaceChildren();
       citar(t,'Puck',pista);
       return;
@@ -190,8 +218,9 @@ function examinar(){
   window.scrollTo(0,0);
 }
 function elegir(k){
-  if(vista!=='pregunta'||document.querySelector('dialog[open]'))return;
+  if(ritmo.ausente||vista!=='pregunta'||document.querySelector('dialog[open]'))return;
   if(filtro&&datos.pag.destinos[k]!==filtro)return;
+  ritmo.decision();
   const duda=datos.pag.opciones[datos.pag.orden[k]][2];
   parar();
   pendiente=String(k+1);
@@ -201,7 +230,8 @@ function elegir(k){
   if(lectura)hablar('Puck dice. '+duda+' Revisar la pregunta o mantener la elección.');
 }
 function confirmar(){
-  if(!pendiente)return;
+  if(ritmo.ausente||!pendiente)return;
+  ritmo.decision();
   clave+=pendiente;
   pendiente='';
   vista='respuesta';
@@ -209,10 +239,11 @@ function confirmar(){
 }
 ver('revisar').onclick=()=>ver('puck').close();
 ver('puck').onclose=()=>{pendiente='';parar();};
-ver('seguir').onclick=()=>{ver('puck').close();confirmar();};
+ver('seguir').onclick=()=>{confirmar();ver('puck').close();};
 ver('volver').onclick=()=>{
-  if(!clave||laureado||vista==='prueba')return;
+  if(ritmo.ausente||!clave||laureado||vista==='prueba')return;
   if(extras[clave.length-1]&&!confirm('Se descartará la aportación de este folio. ¿Deshacer la decisión?'))return;
+  if(vista==='pregunta')ritmo.decision();
   clave=clave.slice(0,-1);extras.length=clave.length;vista='pregunta';mostrar();
 };
 document.addEventListener('keydown',ev=>{
