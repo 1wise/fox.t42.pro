@@ -1,4 +1,6 @@
-// Timestamp: 2026-12-19 | Version: 0.7.2 | Author & Credits: https://www.alawise.es/1-s
+// Timestamp: 2026-12-21 | Version: 0.7.4 | Author & Credits: https://www.alawise.es/1-s
+import {anotar,registrar,rastroInicial,paginas,resultado,exportar,leerArchivo} from './continuidad.mjs';
+import {edicion,generar,modeloLocal} from './narrador.mjs';
 import {paso} from './pasarela.mjs';
 import {crearRitmo} from './ritmo-fase1.mjs';
 import {voces,laminas,gremio} from './barcos.mjs';
@@ -16,51 +18,68 @@ const nod=(tipo,txt='',clase='')=>{
 const pos=['0% 0%','100% 0%','0% 50%','100% 50%','0% 100%','100% 100%'];
 const pies=['La escalera del 4.3','El sendero del olmo','La mesa de los testigos','El gabinete del fotógrafo','El registro de Mateo','La calle del horno'];
 const tintas=['#388044','#b18400','#3367a0','#b4403a'];
-const llave='fox.aventura.070';
+const llave='fox.aventura.074', anterior='fox.aventura.070';
+const recuperarLocal=()=>JSON.parse(localStorage.getItem(llave)??localStorage.getItem(anterior));
 const a=ver('acciones'),t=ver('texto'),cap=ver('capitulo');
 let semilla,clave='',vista='pregunta',extras=[],pendiente='',siguiente,recientes=[];
 let datos,titulo,vozAct,abortador,borrador,laureado=false,prueba=0,filtro='';
 let tablero=location.pathname.endsWith('caza.html');
 const taller=location.origin==='https://fox.t42.pro';
-let ritmo=crearRitmo();
+let ritmo=crearRitmo(), rastro=rastroInicial(), revision=null;
+let autor='edicion',redaccion=null;
+const ficha=()=>resultado(semilla,clave,rastro,ritmo.resumen(laureado),laureado,prueba,vista);
+const duracion=ms=>ms==null?'sin dato':Math.floor(ms/60000)+' min '+String(Math.floor(ms/1000)%60).padStart(2,'0')+' s';
+const actual=()=>revision===null?datos:aventura(semilla,clave.slice(0,revision));
+const yaVisto=()=>laureado||vista==='prueba';
+const fuera=location.protocol==='file:';
+
 const idLibro=()=>codigo(semilla,clave);
 function restaurar(ant){
   if(!ant)return false;
   const reg=aventura(ant.semilla,ant.clave);
   semilla=ant.semilla;
   clave=ant.clave;
-  ritmo=crearRitmo(ant.ritmo);
+  ritmo=crearRitmo(ant.ritmo??(clave?{version:2,parcial:true}:undefined));
+  rastro=ant.rastro??rastroInicial();
+  if(ant.laureado&&!ant.ritmo)rastro.heredado=true;
+  revision=Number.isInteger(ant.revision)&&ant.revision>=0&&ant.revision<clave.length?ant.revision:null;
+  rastro.pluma??={};
   ritmo.visibilidad(!document.hidden);
   prueba=Number.isInteger(ant.prueba)&&ant.prueba>=0&&ant.prueba<3?ant.prueba:0;
   laureado=reg.fin&&ant.laureado===true;
   vista=reg.fin?(laureado?'fin':['respuesta','prueba'].includes(ant.vista)?ant.vista:'fin')
     :clave&&ant.vista==='respuesta'?'respuesta':'pregunta';
   extras=Array.isArray(ant.extras)?ant.extras.slice(0,clave.length).map(x=>typeof x==='string'?x:''):[];
+  registrar(rastro,clave,extras);
   recientes=Array.isArray(ant.recientes)?ant.recientes.filter(x=>Number.isInteger(x)&&x>=0&&x<=0xffffffff).slice(-6):[];
   if(recientes.at(-1)!==semilla)recientes.push(semilla);
   return true;
 }
+// No keyboard shortcuts, autosaves or restored clocks before entry.
+let dentro=false;
 function guardar(){
+  if(!dentro)return;
   try{
-    localStorage.setItem(llave,JSON.stringify({semilla,clave,vista,extras,laureado,prueba,recientes:recientes.slice(-6),ritmo:ritmo.guardar()}));
+    localStorage.setItem(llave,JSON.stringify({semilla,clave,vista,extras,laureado,prueba,rastro,revision,recientes:recientes.slice(-6),ritmo:ritmo.guardar()}));
   }catch{
     ver('estado').textContent='Guarda la clave '+idLibro()+'. Este navegador no puede guardar la partida.';
   }
 }
-try{restaurar(JSON.parse(localStorage.getItem(llave)));}catch{}
-if(semilla===undefined){semilla=nuevaSemilla();recientes=[semilla];}
-ritmo.visibilidad(!document.hidden);
-const pausa=nod('button','Ausencia');
-pausa.type='button';
-const estadoPausa=nod('span');
-estadoPausa.setAttribute('role','status');
-ver('volver').after(pausa,estadoPausa);
+const pausa=ver('pausa'),estadoPausa=ver('enPausa');
+function reloj(){
+  const b=ritmo.resumen(laureado);
+  ver('tiempo').textContent=(b.parcial?'Parcial · ':'Activo · ')+duracion(b.activoMs);
+}
 function pintarPausa(){
   pausa.textContent=ritmo.ausente?'Reanudar':'Ausencia';
   pausa.setAttribute('aria-pressed',String(ritmo.ausente));
-  estadoPausa.textContent=ritmo.ausente?'En pausa. Pulsa Reanudar para seguir.':'';
+  estadoPausa.hidden=!ritmo.ausente;
+  ver('abierto').inert=ritmo.ausente;
+  for(const id of ['volver','retomar','oir','estreno','adulto','cuento','modo'])ver(id).inert=ritmo.ausente;
+  reloj();
 }
-pausa.onclick=()=>{ritmo.ausencia(!ritmo.ausente);pintarPausa();guardar();};
+pausa.onclick=()=>{parar();ritmo.ausencia(!ritmo.ausente);pintarPausa();guardar();};
+setInterval(()=>{if(!document.hidden&&!ritmo.ausente&&!laureado)reloj();},1000);
 document.addEventListener('visibilitychange',()=>{ritmo.visibilidad(!document.hidden);if(document.hidden)guardar();});
 window.addEventListener('pagehide',()=>{ritmo.visibilidad(false);guardar();});
 window.addEventListener('pageshow',()=>ritmo.visibilidad(!document.hidden));
@@ -98,7 +117,7 @@ function dedicatoria(el){
 function seleccionar(p){
   parar();
   filtro=p;
-  dibujar(datos,vista,filtro);
+  dibujar(actual(),'pregunta',filtro);
   opciones();
   a.querySelector('button')?.focus({preventScroll:true});
   if(matchMedia('(max-width:780px)').matches)ver('hoja').scrollIntoView({block:'start'});
@@ -106,37 +125,106 @@ function seleccionar(p){
 const dibujar=mesa(nod,seleccionar);
 ver('pista').onclick=()=>seleccionar('');
 function opciones(){
-  const pag=datos.pag;
+  const pag=actual().pag;
   a.replaceChildren();
   ver('pista').hidden=!filtro;
   pag.orden.forEach((i,k)=>{
     const dest=pag.destinos[k];
-    if(!filtro||dest===filtro)boton(pag.opciones[i][0],()=>elegir(k),k+1,dest);
+    if(!filtro||dest===filtro){
+      const mismo=revision!==null&&clave[revision]===String(k+1);
+      boton((mismo?'Confirmar · ':'')+pag.opciones[i][0],()=>elegir(k),k+1,dest);
+    }
   });
 }
+// A prefix names a page. Re-reading it never asks for another version.
+function narrar(el,p){
+  const pasaje=rastro.pluma[p];
+  if(!pasaje?.texto)return;
+  const par=nod('p','','narrado');
+  par.append(nod('b','Puck · '),document.createTextNode(pasaje.texto));
+  el.append(par);
+}
+function fuente(){
+  const notas=Object.values(rastro.pluma);
+  const vivas=notas.filter(p=>p.origen==='pasarela');
+  const fuentes=[];
+  if(notas.some(p=>p.origen==='original'))fuentes.push('Fox original');
+  if(notas.some(p=>p.origen==='edicion'))fuentes.push('Edición sin conexión');
+  if(vivas.length)fuentes.push('Pasarela de Puck · '+[...new Set(vivas.map(p=>p.modelo||'modelo sin confirmar'))].join(', '));
+  return fuentes.join(' · ')||'Fox original';
+}
 function mostrar(inicio=false){
+  ritmo.espera(true);
+  const nueva=revision===null&&(vista==='pregunta'||(vista==='fin'&&!laureado));
+  if(nueva&&!rastro.pluma[clave]){
+    if(autor==='directo'&&!ritmo.ausente&&!document.hidden){
+      redactar(inicio);
+      return;
+    }
+    rastro.pluma[clave]=autor==='original'?{origen:'original',texto:'',modelo:null}:edicion(semilla,clave);
+  }
+  try{render(inicio);}
+  finally{
+    ritmo.espera(false);
+    pintarPausa();
+    if(!inicio)guardar();
+  }
+}
+// Waiting for the writer is never charged to the player. A failed request
+// switches to the bundled edition for this session, never to a paid API.
+async function redactar(inicio){
+  if(redaccion)return;
+  const ctrl=new AbortController(), dlg=ver('redactando');
+  redaccion=ctrl;
+  const p=clave, s=semilla;
+  const espera=setTimeout(()=>ctrl.abort(),35000);
+  dlg.oncancel=ev=>{ev.preventDefault();ctrl.abort();};
+  ver('usarEdicion').onclick=()=>ctrl.abort();
+  dlg.showModal();
+  let pasaje,fallo=false;
+  try{pasaje=await generar(s,p,ctrl.signal);}
+  catch{fallo=true;pasaje=edicion(s,p);}
+  finally{clearTimeout(espera);}
+  if(redaccion!==ctrl)return;
+  redaccion=null;
+  dlg.close();
+  if(s!==semilla||p!==clave)return;
+  if(fallo)autor='edicion';
+  rastro.pluma[p]=pasaje;
+  mostrar(inicio);
+  if(inicio)guardar();
+  if(fallo)ver('estado').textContent='Puck continúa con la edición sin conexión. El tiempo de espera ha quedado fuera del reloj.';
+  cap.focus({preventScroll:true});
+}
+function render(inicio=false){
   parar();
   filtro='';
   pendiente='';
   datos=aventura(semilla,clave);
-  ritmo.mostrar(vista==='pregunta'?'folio:'+clave:vista==='prueba'?'defensa:'+prueba:null);
+  const rev=revision!==null;
+  if(!rev&&vista==='pregunta')anotar(rastro,clave);
+  ritmo.mostrar(laureado?null:rev?'folio:'+clave.slice(0,revision):vista==='pregunta'?'folio:'+clave:vista==='prueba'?'defensa:'+prueba:null);
+  ver('retomar').hidden=!rev;
+  pausa.hidden=laureado;
+  ver('ritmo').hidden=false;
   pintarPausa();
   titulo=datos.titulo;
   document.title=titulo+' · '+(tablero?'Tablero':'Libro')+' · Fox Malapinta';
   const corte=titulo.indexOf(' ');
   ver('titulo').replaceChildren(document.createTextNode(titulo.slice(0,corte+1)),nod('em',titulo.slice(corte+1)));
-  const n=clave.length-(vista==='pregunta'?0:1);
+  const n=rev?revision:clave.length-(vista==='pregunta'?0:1);
   const pag=datos.hojas[n]?.pag||datos.pag;
   ver('modo').textContent=tablero?'Ver libro':'Ver tablero';
   ver('modo').href=tablero?'libro.html':'caza.html';
   ver('estado').textContent='';
-  ver('volver').hidden=!clave||laureado||vista==='prueba';
+  ver('volver').hidden=!clave||revision===0;
+  ver('volver').textContent=rev?'Folio anterior':'Volver a cotejar';
   ver('pista').hidden=true;
-  const premio=vista==='fin'&&laureado;
+  const premio=vista==='fin'&&laureado&&!rev;
   ver('abierto').classList.toggle('premio',premio);
   ver('mesa').hidden=!tablero||premio;
   ver('lamina').hidden=tablero&&!premio;
-  if(tablero&&!premio)dibujar(datos,vista,filtro);
+  if(tablero&&!premio)dibujar(actual(),rev?(yaVisto()?'cotejo':'pregunta'):vista,filtro);
   pintar(ver('dibujo'),n);
   ver('pie').textContent=pies[pag.lam];
   if(premio){
@@ -150,11 +238,23 @@ function mostrar(inicio=false){
   for(let i=0;i<8;i++)avan.append(nod('i','',i<=n?'hecho':''));
   cap.textContent=pag.titulo;
   t.replaceChildren();a.replaceChildren();
-  if(vista==='prueba'){
+  if(rev){
+    const h=datos.hojas[n];
+    narrar(t,clave.slice(0,n));
+    avan.textContent='Cotejo · Folio '+(n+1)+' de 8';
+    t.append(nod('p',h.pag.relato));
+    citar(t,'Tu elección',h.pregunta);
+    t.append(nod('p',h.resultado));
+    if(extras[n])t.append(nod('p',extras[n]));
+    if(yaVisto())boton('Confirmar la lectura y volver',()=>retomar(true));
+    else opciones();
+    if(n+1<clave.length)boton('Folio siguiente',()=>{revision++;mostrar();});
+  }else if(vista==='prueba'){
     examinar();
     return;
   }
-  if(vista==='pregunta'){
+  else if(vista==='pregunta'){
+    narrar(t,clave);
     t.append(nod('p',pag.relato));
     citar(t,'Mariane',pag.gemma);
     opciones();
@@ -169,24 +269,29 @@ function mostrar(inicio=false){
     });
   }else{
     cap.textContent=laureado?'Plaza honorífica':'La última palabra';
+    narrar(t,clave);
     dedicatoria(t);
     if(laureado)t.append(nod('p',datos.veredicto));
     else t.append(nod('p','El libro ya es tuyo. Para obtener la plaza honorífica de Fox Malapinta, defiende tres conclusiones con las pruebas del expediente.'));
     if(!laureado)boton('Defender el caso',()=>{if(ritmo.ausente)return;prueba=0;vista='prueba';mostrar();});
-    const balance=ritmo.resumen(laureado);
-    if(balance.pasos.length)t.append(nod('p',`Tiempo activo: ${Math.round(balance.activoMs/1000)} s. ${balance.perfectDefense?'Perfect Round: defensa sin faltas.':laureado?'Defensa completada.':'Defensa pendiente.'}`));
+    t.append(nod('p',rotulo(),'voz'));
+    if(laureado){
+      t.append(nod('p','La ficha reúne el desenlace, las pruebas vistas y el ritmo de la defensa. Guárdala para Puck al entrar en /subroot.'));
+      boton('Guardar ficha para Puck (.json)',()=>descargarPartida(true));
+      a.lastElementChild.classList.add('verde','pasePuck');
+    }
     boton('Leer y guardar mi libro',abrirLibro);
-    a.append(paso({clave:idLibro()}));
+    if(!fuera&&laureado)a.append(paso({clave:idLibro()}));
     boton('Nueva aventura',estreno);
   }
   if(!inicio){
-    guardar();
     cap.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
 }
 // Moving between views never rerolls a clue or forks a pending choice.
 ver('modo').onclick=ev=>{
+  if(fuera){ev.preventDefault();tablero=!tablero;mostrar();return;}
   if(ev.ctrlKey||ev.shiftKey||ev.metaKey||ev.altKey)return;
   ev.preventDefault();
   history.replaceState(null,'',ver('modo').href);
@@ -204,6 +309,7 @@ function examinar(){
     ritmo.decision();
     parar();
     if(i!==correcta){
+      if(!rastro.fallos.includes(prueba))rastro.fallos.push(prueba);
       ritmo.falta();
       guardar();
       t.replaceChildren();
@@ -213,15 +319,15 @@ function examinar(){
     if(++prueba===datos.examen.length){laureado=true;vista='fin';}
     mostrar();
   },i+1));
-  guardar();
   cap.focus({preventScroll:true});
   window.scrollTo(0,0);
 }
 function elegir(k){
-  if(ritmo.ausente||vista!=='pregunta'||document.querySelector('dialog[open]'))return;
-  if(filtro&&datos.pag.destinos[k]!==filtro)return;
+  if(ritmo.ausente||yaVisto()||redaccion||(revision===null&&vista!=='pregunta')||document.querySelector('dialog[open]'))return;
+  const pag=actual().pag;
+  if(filtro&&pag.destinos[k]!==filtro)return;
   ritmo.decision();
-  const duda=datos.pag.opciones[datos.pag.orden[k]][2];
+  const duda=pag.opciones[pag.orden[k]][2];
   parar();
   pendiente=String(k+1);
   if(!duda)return confirmar();
@@ -232,7 +338,16 @@ function elegir(k){
 function confirmar(){
   if(ritmo.ausente||!pendiente)return;
   ritmo.decision();
+  registrar(rastro,clave,extras);
+  if(revision!==null){
+    if(clave[revision]===pendiente){retomar(true);return;}
+    rastro.cambios++;
+    clave=clave.slice(0,revision);
+    revision=null;
+  }
   clave+=pendiente;
+  extras=Array.from(clave,(_,i)=>rastro.notas[clave.slice(0,i+1)]||'');
+  registrar(rastro,clave,extras);
   pendiente='';
   vista='respuesta';
   mostrar();
@@ -240,16 +355,23 @@ function confirmar(){
 ver('revisar').onclick=()=>ver('puck').close();
 ver('puck').onclose=()=>{pendiente='';parar();};
 ver('seguir').onclick=()=>{confirmar();ver('puck').close();};
+function retomar(confirma){
+  if(ritmo.ausente)return;
+  if(confirma&&!laureado){ritmo.decision();rastro.confirmadas++;}
+  revision=null;mostrar();
+}
+ver('retomar').onclick=()=>retomar(false);
 ver('volver').onclick=()=>{
-  if(ritmo.ausente||!clave||laureado||vista==='prueba')return;
-  if(extras[clave.length-1]&&!confirm('Se descartará la aportación de este folio. ¿Deshacer la decisión?'))return;
-  if(vista==='pregunta')ritmo.decision();
-  clave=clave.slice(0,-1);extras.length=clave.length;vista='pregunta';mostrar();
+  if(ritmo.ausente||!clave)return;
+  if(revision!==null)revision=Math.max(0,revision-1);
+  else revision=vista==='prueba'?prueba+2:clave.length-1;
+  mostrar();
 };
 document.addEventListener('keydown',ev=>{
-  if(ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||!['1','2','3','4'].includes(ev.key))return;
+  if(!dentro||ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||!['1','2','3','4'].includes(ev.key))return;
   if(ev.target.matches('input,select,textarea,[contenteditable]'))return;
-  if(vista==='prueba'&&!document.querySelector('dialog[open]'))a.children[Number(ev.key)-1]?.click();
+  if(ritmo.ausente||document.querySelector('dialog[open]'))return;
+  if(vista==='prueba'&&revision===null)a.children[Number(ev.key)-1]?.click();
   else elegir(Number(ev.key)-1);
 });
 for(const btn of document.querySelectorAll('[data-fin]')) btn.onclick=()=>btn.closest('dialog').close();
@@ -266,6 +388,7 @@ function abrirLibro(){
     const img=nod('div','','estampa');
     pintar(img,h.n);
     bloque.append(img);
+    narrar(bloque,clave.slice(0,h.n));
     bloque.append(nod('p',h.pag.relato));
     citar(bloque,'Mariane',h.pag.gemma);
     bloque.append(nod('p','—'+h.pregunta));
@@ -276,7 +399,19 @@ function abrirLibro(){
     if(h.dest)bloque.append(nod('p','Mariane · '+h.origen+' a '+h.dest+(h.tab.paso?'   /   Guardia · '+h.tab.paso.orig+' a '+h.tab.paso.fin:''),'paso'));
     libro.append(bloque);
   }
+  const {otras,leidas}=paginas(semilla,clave,rastro);
+  if(otras.size||leidas.length)libro.append(nod('h3','Hojas conservadas al cotejar'));
+  for(const [ruta,h] of otras){
+    const hoja=nod('div','','hist');
+    hoja.append(nod('h3',h.pag.titulo));
+    narrar(hoja,ruta.slice(0,-1));
+    hoja.append(nod('p',h.pag.relato),nod('p',h.pregunta),nod('p',h.resultado));
+    if(rastro.notas[ruta])hoja.append(nod('p',rastro.notas[ruta]));
+    libro.append(hoja);
+  }
+  for(const pag of leidas)libro.append(nod('h3',pag.titulo),nod('p',pag.relato));
   if(datos.fin){
+    narrar(libro,clave);
     libro.append(nod('h3','Carta de Mariane'));
     dedicatoria(libro);
     if(laureado){
@@ -293,13 +428,14 @@ function abrirLibro(){
     lamina.append(nod('summary','El caso según Miniyo.v2 · Apunte a color'),recuerdo);
     libro.append(lamina);
   }
+  btn_jsn.textContent=laureado?'Guardar ficha para Puck (.json)':'Guardar partida (.json)';
   ver('aviso').textContent='';
   ver('descargar').hidden=!clave;
   if(ver('descargar-json'))ver('descargar-json').hidden=!clave;
 
   // Advise players to download their book before continuing to Labyrinth (they will be prompted to upload it).
   if (ver('aviso') && !ver('aviso-libro')) {
-    const aviso_lib = nod('p', 'Descarga tu libro (.html ilustrado o .json para el Laberinto) antes de continuar. En labyrinth.t42.pro se te pedirá que lo subas para reconstruir el guion.', 'aviso-libro');
+    const aviso_lib = nod('p', 'El HTML conserva la lectura y tus notas. El JSON permite continuar con las decisiones, el cuaderno y un resumen del ritmo. Las notas del taller se quedan fuera del JSON.', 'aviso-libro');
     aviso_lib.id = 'aviso-libro';
     aviso_lib.style.cssText = 'font-size:0.9em;color:#174b3b;margin-top:0.5em;';
     ver('descargar')?.insertAdjacentElement('afterend', aviso_lib);
@@ -341,86 +477,33 @@ ver('descargar').onclick=async()=>{
   finally{ver('descargar').disabled=false;}
 };
 
-/*
- * Timestamp: 2026-12-19
- * Version: 0.7.2
- * Canonical PII-free JSON book exporter for manual upload into labyrinth.t42.pro
- * Author and Credits: https://www.alawise.es/1-s
- */
-const v_prot = 't42-book/1';
-const bk_fmt = 't42-fox-book-v1';
-
-// Attach a sibling JSON download button beside the HTML download button without touching templates.
-const btn_jsn = nod('button', 'Descargar para el Laberinto (.json)');
-btn_jsn.title = 'Descarga este archivo: labyrinth.t42.pro te lo pedirá para continuar la historia';
-btn_jsn.id = 'descargar-json';
-btn_jsn.type = 'button';
-btn_jsn.hidden = !clave;
-if(ver('descargar')) ver('descargar').insertAdjacentElement('afterend', btn_jsn);
-
-// Build a clean, secret-free book bundle from the rendered story DOM so every
-// accepted AI workshop note and guild verdict carries over with zero PII.
-btn_jsn.onclick = () => {
-  const clv_lec = idLibro();
-  const chr_ts = new Date().toISOString();
-  const opc_lib = String(clave || '').split('').filter((d) => /[1-4]/.test(d));
-  const blq_hst = Array.from(ver('historia').querySelectorAll('.hist'));
-
-  const cap_lib = blq_hst.map((nod_hst, idx_cap) => {
-    const tit_cap = nod_hst.querySelector('h2,h3')?.textContent?.trim() || `Folio ${idx_cap + 1}`;
-    const txt_val = nod_hst.innerText.replace(/\n{3,}/g, '\n\n').trim();
-    return {
-      index: idx_cap + 1,
-      title: tit_cap,
-      content: txt_val,
-      text: txt_val,
-    };
-  });
-
-  // Extract guild defense / verdict text if the finale has been reached.
-  const def_grm = String((datos && datos.veredicto) || '').trim();
-  const txt_val = ver('historia').innerText.replace(/\n{3,}/g, '\n\n').trim();
-
-  // Matches Labyrinth 2.9 extractFoxBookBundle() (t42-fox-handoff-v2) with zero PII or API keys.
-  const lib_dat = {
-    schemaVersion: 't42-fox-handoff-v2',
-    sourceServer: 'fox.t42.pro',
-    receivedAt: chr_ts,
-    clave: clv_lec,
-    bookKey: clv_lec,
-    bookTitle: titulo || 'La caza del zorro',
-    bookEdition: 'fox-0.7.2',
-    bookFullText: txt_val,
-    bookChapters: cap_lib,
-    bookChoices: opc_lib,
-    extraData: {
-      bk_fmt,
-      v_prot,
-      src_app: 'fox',
-      chr_ts,
-      cns_men: true,
-      def_grm,
-    },
-  };
-
+const btn_jsn=nod('button','Guardar partida (.json)');
+btn_jsn.id='descargar-json';
+ver('descargar').after(btn_jsn);
+btn_jsn.onclick=()=>descargarPartida(laureado);
+function descargarPartida(pase){
+  const clv_lec=idLibro();
+  const f=ficha(), actual=ritmo.guardar().actual;
+  if(actual)actual.ms=Math.min(Math.round(actual.ms),f.pasos.find(p=>p.paso===actual.paso).activoMs);
+  const lib_dat=exportar(semilla,clave,f,rastro.pluma,{revision,actual});
   const arc_lib = new Blob([JSON.stringify(lib_dat, null, 2)], {
     type: 'application/json;charset=utf-8',
   });
   const lnk_tmp = nod('a');
   lnk_tmp.href = URL.createObjectURL(arc_lib);
-  lnk_tmp.download = `Fox-Malapinta-${clv_lec}.json`;
+  lnk_tmp.download = (pase?'Puck-subroot-':'Fox-Malapinta-')+clv_lec+'.json';
   document.body.append(lnk_tmp);
   lnk_tmp.click();
   lnk_tmp.remove();
   setTimeout(() => URL.revokeObjectURL(lnk_tmp.href), 30000);
-};
+}
 
 function estreno(){
   cambiar({semilla:nuevaSemilla(recientes),clave:''});
 }
 function cambiar(nueva){
   siguiente=nueva;
-  if(nueva.semilla===semilla&&nueva.clave===clave){ver('familia').close();return;}
+  if(!nueva.rastro&&nueva.semilla===semilla&&nueva.clave===clave){ver('familia').close();return;}
   if(clave)ver('cambio').showModal();
   else sustituir();
 }
@@ -428,20 +511,24 @@ function sustituir(){
   ver('cambio').close();
   ver('familia').close();
   if(siguiente.semilla!==semilla)recientes=[...recientes,siguiente.semilla].slice(-6);
-  restaurar({...siguiente,recientes,vista:siguiente.clave.length===8?'fin':siguiente.clave?'respuesta':'pregunta'});
+  restaurar({vista:siguiente.clave.length===8?'fin':siguiente.clave?'respuesta':'pregunta',...siguiente,recientes});
   mostrar();
 }
 ver('cambiar').onclick=sustituir;
 ver('nuevo').onclick=ver('estreno').onclick=estreno;
+ver('clave').oninput=()=>ver('clave').setCustomValidity('');
 ver('cargar').onsubmit=ev=>{
   ev.preventDefault();
-  cambiar(recuperar(ver('clave').value));
+  try{cambiar(recuperar(ver('clave').value));}
+  catch{ver('clave').setCustomValidity('La clave F7 no es válida.');ver('clave').reportValidity();}
 };
 // A second tab may have completed the same chapter or started another case.
 // Drop pending drafts and obsolete dialogs rather than writing over that turn.
 function sincronizar(){
+  if(!dentro)return;
   try{
-    const ant=JSON.parse(localStorage.getItem(llave));
+    if(redaccion){redaccion.abort();redaccion=null;}
+    const ant=recuperarLocal();
     if(!ant||!restaurar(ant))return;
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
     mostrar(true);
@@ -452,7 +539,9 @@ window.addEventListener('pageshow',ev=>{if(ev.persisted)sincronizar();});
 ver('adulto').onclick=()=>{
   parar();
   ver('codigo').textContent=idLibro();
+  ver('firmaAutor').textContent='Narración · '+fuente();
   ver('clave').value='';
+  ver('clave').setCustomValidity('');
   ver('taller').hidden=!taller||!clave;
   ver('miradas').hidden=!datos.fin;
   ver('miradas').open=false;
@@ -466,9 +555,12 @@ ver('adulto').onclick=()=>{
     });
     ver('detalle').append(nod('p','En esta partida destacó «'+voces[datos.pie][1]+'». En caso de empate cuenta la última de las miradas empatadas. Las cifras describen solo esta historia.'));
   }
-  const enlace=clave && paso({clave:idLibro()});
+  const enlace=!fuera && clave && paso({clave:idLibro()});
   ver('continuar').replaceChildren(...(enlace?[enlace]:[]));
   ver('continuar').hidden=!enlace;
+  ver('objetivo').value=String(ritmo.resumen(false).objetivo||0);
+  ver('objetivo').disabled=!!clave;
+  ver('errorCarga').textContent='';
   ver('familia').showModal();
 };
 
@@ -548,6 +640,7 @@ if(taller){
     if(!borrador)return;
     const {n,txt}=borrador;
     extras[n]=[extras[n],txt].filter(Boolean).join(' ');
+    registrar(rastro,clave,extras);
     borrarTaller();
     resp.textContent='Añadido a «Mi libro».';
     if(vista!=='prueba')mostrar();else guardar();
@@ -562,6 +655,102 @@ if(taller){
   }
   ver('familia').onclose=()=>{borrarTaller();ver('taller').open=false;};
 }
-mostrar(true);
-guardar();
-
+// The printed verdict and Puck's stage both refer to the same sealed round.
+function rotulo(){
+  const b=ritmo.resumen(laureado);
+  const frase=!laureado?'Defensa pendiente':rastro.heredado?'Defensa anterior · faltas sin registrar':
+    b.perfectDefense?'Defensa perfecta':'Defensa completada · '+b.faltas+(b.faltas===1?' falta':' faltas');
+  return frase+(rastro.confirmadas+rastro.cambios?' · revisó el cotejo':'');
+}
+ver('ritmo').onclick=()=>{
+  const b=ritmo.resumen(laureado), caja=ver('balance');
+  caja.replaceChildren(nod('h3',rotulo()),nod('p',(b.parcial?'Medición parcial · ':'Tiempo activo · ')+duracion(b.activoMs)));
+  if(b.parcial)caja.append(nod('p','Solo se muestran tiempos registrados desde la recuperación. No se conoce el ritmo anterior.'));
+  const lineas=[
+    ['Primera acción',duracion(b.firstActionLatencyMs)],
+    ['Promedio hasta decidir por visita',duracion(b.decisionRhythm)],
+    ['Pausas de 30 s o más',String(b.idlePausesCount)],
+    ['Pausa más larga',duracion(b.maxPauseMs)],
+    ['Confirmaciones al volver',String(rastro.confirmadas)],
+    ['Cambios de vía',String(rastro.cambios)],
+    ['Rapidez',b.rapidDefense===null?'Sin evaluar':b.rapidDefense?'Dentro del objetivo':'Fuera del objetivo']
+  ];
+  for(const [k,v] of lineas)caja.append(nod('p',k+' · '+v,'dato'));
+  for(const p of b.pasos){
+    const [tipo,c]=p.paso.split(':');
+    const tit=tipo==='folio'?'Folio '+(c.length+1)+' · '+aventura(semilla,c).pag.titulo:'Dictamen '+(Number(c)+1);
+    const row=nod('div','','visita');
+    row.append(nod('b',tit),nod('p',p.visitas+(p.visitas===1?' visita':' visitas')+' · '+duracion(p.activoMs)+' · '+Math.round(p.proporcion*100)+' %'));
+    const barra=nod('progress');barra.value=p.proporcion;barra.max=1;barra.setAttribute('aria-label',tit);
+    row.append(barra,nod('p','Primera decisión · '+duracion(p.primeraRespuestaMs)));
+    if(p.visitas>1)row.append(nod('p','Primera visita · '+duracion(p.activoMs-(b.revisiones[p.paso]??0))+' · Revisitas · '+duracion(b.revisiones[p.paso]??0)));
+    caja.append(row);
+  }
+  ver('medidas').showModal();ver('medidas').scrollTop=0;
+};
+ver('objetivo').onchange=()=>{if(!clave){ritmo.objetivo(Number(ver('objetivo').value));guardar();}};
+ver('importar').onchange=async ev=>{
+  const archivo=ev.target.files[0];ev.target.value='';
+  if(!archivo)return;
+  try{
+    if(archivo.size>2000000){ver('errorCarga').textContent='El archivo supera los 2 MB. Se conserva la partida abierta.';return;}
+    const nuevo=await leerArchivo(archivo);
+    cambiar(nuevo);
+  }catch(err){
+    ver('errorCarga').textContent=err instanceof SyntaxError?'El archivo no contiene JSON válido. La partida sigue abierta.':
+      'La clave F7, la edición o la ficha de Fox no coinciden. La partida sigue abierta.';
+  }
+};
+// Keep both fields out of game state, exported books and the Fox handoff.
+// The form has no field names. Even a native form fallback cannot submit them.
+const acceso=ver('accesoFox'), alias=ver('aliasFox'), fecha=ver('fechaFox');
+const entrar=ver('entrarFox');
+function hoyLocal(){
+  const hoy=new Date();
+  return [hoy.getFullYear(),String(hoy.getMonth()+1).padStart(2,'0'),String(hoy.getDate()).padStart(2,'0')].join('-');
+}
+function prepararEntrada(){
+  if(dentro)return;
+  fecha.max=hoyLocal();
+  let partida;
+  try{partida=recuperarLocal();}catch{}
+  entrar.textContent=partida?.clave?'Reanudar la partida':'Empezar la aventura';
+}
+prepararEntrada();
+window.addEventListener('storage',ev=>{if(ev.key===llave)prepararEntrada();});
+fecha.onfocus=()=>{fecha.max=hoyLocal();};
+fecha.oninput=()=>fecha.setCustomValidity(fecha.validity.rangeOverflow?'La fecha no puede ser posterior a hoy.':'');
+alias.oninput=()=>alias.setCustomValidity(alias.value&&!alias.value.trim()?'Escribe un alias.':'');
+acceso.onsubmit=ev=>{
+  ev.preventDefault();
+  if(dentro||!acceso.reportValidity())return;
+  const lector=alias.value.trim();
+  if(!lector)return;
+  // Show the byline outside the printable and portable content.
+  ver('lectorFox').textContent='Ex libris · '+lector;
+  autor=ver('autor').value;
+  acceso.reset();
+  ver('portadaFox').hidden=true;
+  ver('cabeceraFox').hidden=false;
+  ver('juegoFox').hidden=false;
+  dentro=true;
+  try{restaurar(recuperarLocal());}catch{}
+  if(semilla===undefined){semilla=nuevaSemilla();recientes=[semilla];}
+  ritmo.visibilidad(!document.hidden);
+  mostrar(true);
+  guardar();
+  window.scrollTo(0,0);
+  if(redaccion)return;
+  if(ritmo.ausente)pausa.focus({preventScroll:true});
+  else cap.focus({preventScroll:true});
+};
+// Live narration is a deliberate choice on hosts with a local gateway.
+const selector=ver('autor');
+const local=location.origin==='http://127.0.0.1:8742';
+if(taller||local)selector.add(new Option('Puck · GPT-OSS 20B en vivo','directo'));
+selector.onchange=()=>{
+  ver('usoAutor').textContent=selector.value==='directo'?
+    'Una consulta por folio a '+modeloLocal+' mediante '+(local?'el servicio local':'Ask Jeeves')+'. Solo viajan el texto de ficción y la elección. Sin API de pago.':
+    selector.value==='original'?'La aventura original de Fox sin pasajes añadidos.':'Pasajes escritos con GPT y combinados en este navegador.';
+};
+entrar.disabled=false;

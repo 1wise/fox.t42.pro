@@ -1,6 +1,18 @@
 # La caza del zorro · fox.t42.pro
 
-## Mariane · 0.7.1
+## Fox Hound · 0.7.4 (2026-12-25)
+
+Edición sincronizada con La saga del Laberinto. Conserva el tablero original de 64 casillas, siete desplazamientos, ocho decisiones narrativas y la defensa final, además de las rutas anteriores.
+
+- Reloj activo independiente de la calidad de la defensa. Ausencia/Reanudar, revisitas y cotejo sin pérdida de las pruebas vistas.
+- Libro y tablero comparten la partida. La clave F7 reconstruye las decisiones; el archivo JSON conserva las mediciones y las revisitas.
+- Puck aporta prosa desde el primer folio: edición sin conexión, texto original o GPT-OSS 20B por la pasarela protegida de Ask Jeeves, cuando esté disponible. El modelo no decide las pruebas ni el resultado.
+- La ficha de continuidad para Puck se exporta al superar la defensa. El resto de la saga reconstruye el mundo en /subroot.
+- El libro de visitas acepta alias y fecha ficticios; no se incluyen en la ficha ni se envían al modelo.
+
+[Guía de actualización 0.7.4](docs/fox-0.7.4.md) · [Distribución de la saga](https://github.com/1wise/labyrinth.t42.pro/tree/edicion/saga-web-1.2.1/Maria/out/saga-web).
+
+## Mariane · 0.7.1 (edición anterior)
 
 Mariane es la zorra que acompaña al lector. Gemma es su modelo local inicial. El personaje mantiene su nombre aunque se elija otro motor. [Libro y tablero](AVENTURAS.md) comparten la partida. Las claves F7, G y numéricas siguen funcionando, al igual que los nombres de archivo de las ediciones anteriores.
 
