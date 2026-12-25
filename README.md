@@ -10,7 +10,11 @@ Edición sincronizada con La saga del Laberinto. Conserva el tablero original de
 - La ficha de continuidad para Puck se exporta al superar la defensa. El resto de la saga reconstruye el mundo en /subroot.
 - El libro de visitas acepta alias y fecha ficticios; no se incluyen en la ficha ni se envían al modelo.
 
-[Guía de actualización 0.7.4](docs/fox-0.7.4.md) · [Distribución de la saga](https://github.com/1wise/labyrinth.t42.pro/tree/edicion/saga-web-1.2.1/Maria/out/saga-web).
+[Guía de actualización 0.7.4](docs/fox-0.7.4.md) · [Distribución Fox y Mama Office](web/public/zorro/descargas.html).
+
+## Mama Office · 1.2.2
+
+La biblioteca, los expedientes IA-less, la central de alertas configurable, la autoría literaria y el despacho de María se mantienen en este repositorio. `web/public/zorro/mama-office.html` contiene el juego y `web/public/zorro/mama-despacho.html` la coordinación. `web/public/zorro/camelot/` contiene el kit opcional iPXE. Labyrinth, /subroot y el despliegue de Camelot son responsabilidad técnica de Ei en [1wise/labyrinth.t42.pro](https://github.com/1wise/labyrinth.t42.pro).
 
 ## Mariane · 0.7.1 (edición anterior)
 

@@ -30,5 +30,5 @@ La plantilla `web/deploy/excalibur/fox/fox.conf` corresponde a 0.7.1 y no debe i
 - La simulación sin IA no realiza llamadas automáticas. La generación en vivo es opcional; las pruebas usan un modelo simulado.
 - El archivo `t42-fox-handoff-v2` conserva `extraData.phase1Outcome` y, tras la defensa, incluye la ficha `extraData.puck` de esquema `t42-puck-subroot-v1`. La clave F7 sola no transporta mediciones.
 - La función `recibirEnSubroot` comprueba la coherencia de la ficha con las decisiones. No autentica al jugador. El motor de la segunda fase debe importarla para reconstruir el mundo.
-- Las fuentes de avisos y Mama Office pertenecen a Labyrinth, no al repositorio de Fox: https://github.com/1wise/labyrinth.t42.pro/tree/edicion/saga-web-1.2.1/Maria/out/saga-web.
+- Las fuentes de avisos y Mama Office pertenecen a Fox. Los contratos de continuidad de Puck se entregan a Ei para su integración en Labyrinth.
 - La redacción del modo sin conexión combina fragmentos existentes. La originalidad generativa en cada folio requiere seleccionar el modelo en vivo y comprobar su disponibilidad.
